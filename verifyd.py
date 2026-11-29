@@ -1706,7 +1706,7 @@ def load_config(path):
                          # eigenem Schalter/Cooldown, sonst kippte der Stil von 1x je Auftauchen
                          # auf 1x je Event.
                          ("alert_kategorien", ["widerspruch", "erkannt", "fremd_verdacht"]),
-                         ("sub_label_schreiben", True), ("mqtt_publish", True), ("frigate_read_only", True),
+                         ("sub_label_schreiben", True), ("mqtt_publish", True), ("ha_discovery", False), ("frigate_read_only", True),
                          ("szene_karenz_s", 90),
                          # 5e Frigate-Login (optional): LEER ist der Auslieferungs-
                          # zustand und heisst "kein Login" — dann laeuft jeder
@@ -12791,6 +12791,7 @@ class Service:
         # Write-back-Schalter auf der System-Seite war wirkungslos (nur ueber den Wizard setzbar).
         "frigate_read_only": (bool, None, None, "read-only mode: never write anything back to Frigate"),
         "mqtt_publish": (bool, None, None, "publish verifyd/erkennung + heartbeat"),
+        "ha_discovery": (bool, None, None, "publish Home Assistant MQTT discovery for the pass sensor"),
         # .372 (User-Auftrag 29.08.): bis dahin gar nicht einstellbar, obwohl es
         # zusammen mit sweep_limit darueber entscheidet, ob Ereignisse durchs
         # Raster fallen. Die Warnung im Log nennt beide ("older ones in the last

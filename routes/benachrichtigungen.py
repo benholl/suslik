@@ -122,6 +122,9 @@ def render(cfg, kat_labels, pushover=None):
         '<div class="card"><b>MQTT</b>'
         f'<div>{t("benachrichtigungen.mqtt.label_publish")} '
         + _selbool("n-mqtt_publish", cfg.get("mqtt_publish")) + '</div>'
+        f'<div>{t("benachrichtigungen.mqtt.label_ha_discovery")} '
+        + _selbool("n-ha_discovery", cfg.get("ha_discovery")) + '</div>'
+        f'<p class="dim">{t("benachrichtigungen.mqtt.hinweis_ha_discovery")}</p>'
         f'<div>{t("benachrichtigungen.mqtt.label_host")} '
         + _txt("n-mqtt_host", mq.get("host")) +
         f' {t("benachrichtigungen.mqtt.label_port")} '

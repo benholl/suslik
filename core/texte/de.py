@@ -273,6 +273,8 @@ T = {
     "benachrichtigungen.mqtt.label_password": "Passwort:",
     "benachrichtigungen.mqtt.label_topic_praefix": "Topic-Präfix:",
     "benachrichtigungen.mqtt.knopf_test": "MQTT testen",
+    "benachrichtigungen.mqtt.label_ha_discovery": "Home Assistant Discovery:",
+    "benachrichtigungen.mqtt.hinweis_ha_discovery": "Veröffentlicht einen auffindbaren Pass-Sensor und ein Verfügbarkeitstopic.",
     "benachrichtigungen.fuss.knopf_speichern": "Speichern + neu starten",
     # ----------------------------------------------- routes/aehnliche ---
     "aehnliche.kopf.titel": "Passende Gesichter für {person}",

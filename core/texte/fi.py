@@ -277,6 +277,8 @@ T = {
     "benachrichtigungen.mqtt.label_password": "Salasana:",
     "benachrichtigungen.mqtt.label_topic_praefix": "Topic-etuliite:",
     "benachrichtigungen.mqtt.knopf_test": "Testaa MQTT",
+    "benachrichtigungen.mqtt.label_ha_discovery": "Home Assistant -löytö:",
+    "benachrichtigungen.mqtt.hinweis_ha_discovery": "Julkaise löydettävä pass-anturi ja saatavuustopic.",
     "benachrichtigungen.fuss.knopf_speichern":
         "Tallenna + käynnistä uudelleen",
     "aehnliche.kopf.titel": "Sopivat kasvot henkilölle {person}",
