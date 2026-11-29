@@ -283,6 +283,8 @@ T = {
     "benachrichtigungen.mqtt.label_password": "Password:",
     "benachrichtigungen.mqtt.label_topic_praefix": "Topic prefix:",
     "benachrichtigungen.mqtt.knopf_test": "Test MQTT",
+    "benachrichtigungen.mqtt.label_ha_discovery": "Home Assistant discovery:",
+    "benachrichtigungen.mqtt.hinweis_ha_discovery": "Publish a discoverable pass sensor and availability topic.",
     "benachrichtigungen.fuss.knopf_speichern": "Save + restart",
     # ----------------------------------------------- routes/aehnliche ---
     # {sim} kommt vorformatiert (:.2f) aus der Route (wie lernen.{sharp}).

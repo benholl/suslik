@@ -413,7 +413,7 @@ def mqtt_herkunft(payload, herkunft=None):
     return json.dumps(d, ensure_ascii=False)
 
 
-def mqtt_pub(pub, log, topic, payload, retain=False, herkunft=None):
+def mqtt_pub(pub, log, topic, payload, retain=False, herkunft=None, raw=False):
     """Publish MIT rc-Pruefung. Rueckgabe True = von paho angenommen.
 
     paho wirft bei getrenntem Broker KEINE Exception: publish() liefert rc=MQTT_ERR_NO_CONN und
@@ -428,7 +428,8 @@ def mqtt_pub(pub, log, topic, payload, retain=False, herkunft=None):
 
     `pub` kommt vom Aufrufer (Live-Andock: die Engine reicht denselben oder einen
     eigenen paho-Client herein); pub=None ist der ehrliche 'kein Publisher'-Fall."""
-    payload = mqtt_herkunft(payload, herkunft)
+    if not raw:
+        payload = mqtt_herkunft(payload, herkunft)
     if not pub:
         return False
     try:
@@ -486,11 +487,33 @@ def publisher_starten(cfg, log, *, pub_setzen, pub_holen, processed_len, hb_setz
                 log.error(f"MQTT connection REJECTED: {rc} — check credentials/ACL.")
             else:
                 log.info(f"MQTT publisher connected to {m['host']}:{m.get('port', 1883)}")
+                if cfg.get("ha_discovery"):
+                    try:
+                        from core import ha_discovery as _hd
+                        _hd.publish_discovery(pub, log, cfg)
+                        _hd.publish_availability(pub, log, cfg, "online", retain=True)
+                    except Exception:
+                        _logbuch.swallowed(_log, _logbuch.WARNING, "ha discovery publish failed")
+                else:
+                    # Discovery off: clear retained config from a previous enabled run so
+                    # HA drops the entity. Connect-time only, never on the pass path.
+                    try:
+                        from core import ha_discovery as _hd
+                        _hd.unpublish_discovery(pub, log, cfg)
+                    except Exception:
+                        _logbuch.swallowed(_log, _logbuch.WARNING, "ha discovery unpublish failed")
 
         def _on_disconnect(client, userdata, *a):
             log.warning("MQTT publisher disconnected — paho reconnects on its own.")
         pub.on_connect, pub.on_disconnect = _on_connect, _on_disconnect
         pub.reconnect_delay_set(min_delay=1, max_delay=60)
+        # Opt-in HA Discovery: Last Will -> offline (nur wenn aktiviert).
+        if cfg.get("ha_discovery"):
+            try:
+                from core import ha_discovery as _hd
+                _hd.set_last_will(pub, cfg)
+            except Exception:
+                _logbuch.swallowed(_log, _logbuch.WARNING, "ha discovery will not set")
         pub.connect_async(m["host"], int(m.get("port", 1883)), 60)
         pub.loop_start()
         t_hb = topic(cfg, "heartbeat")            # #23: Praefix konfigurierbar, Default verifyd
@@ -790,7 +813,7 @@ def notif_speichern(cfg, d, *, log, whitelist, store_pfad, store_laden,
 
     # 1) Skalare/Enum/Bool ueber die bestehende Whitelist validieren
     for key in ("telegram_modus", "telegram_inhalt", "telegram_cooldown", "alert_cooldown",
-                "anwesenheit_push", "anwesenheit_cooldown", "mqtt_publish", "szene_karenz_s",
+                "anwesenheit_push", "anwesenheit_cooldown", "mqtt_publish", "ha_discovery", "szene_karenz_s",
                 "alert_stil"):                    # .249 Kosinus-raus (Worte/Worte+Zahlen)
         if key not in d:
             continue

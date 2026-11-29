@@ -280,6 +280,8 @@ T = {
     "benachrichtigungen.mqtt.label_password": "Contraseña:",
     "benachrichtigungen.mqtt.label_topic_praefix": "Prefijo de topic:",
     "benachrichtigungen.mqtt.knopf_test": "Probar MQTT",
+    "benachrichtigungen.mqtt.label_ha_discovery": "Descubrimiento Home Assistant:",
+    "benachrichtigungen.mqtt.hinweis_ha_discovery": "Publica un sensor de pase detectable y un topic de disponibilidad.",
     "benachrichtigungen.fuss.knopf_speichern": "Guardar + reiniciar",
     # ----------------------------------------------- routes/aehnliche ---
     "aehnliche.kopf.titel": "Rostros coincidentes para {person}",

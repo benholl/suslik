@@ -301,6 +301,8 @@ T = {
     "benachrichtigungen.mqtt.label_topic_praefix":
         "Préfixe de topic&nbsp;:",
     "benachrichtigungen.mqtt.knopf_test": "Tester MQTT",
+    "benachrichtigungen.mqtt.label_ha_discovery": "Découverte Home Assistant :",
+    "benachrichtigungen.mqtt.hinweis_ha_discovery": "Publie un capteur de passage détectable et un topic de disponibilité.",
     "benachrichtigungen.fuss.knopf_speichern": "Enregistrer + redémarrer",
     # ----------------------------------------------- routes/aehnliche ---
     "aehnliche.kopf.titel": "Visages correspondants pour {person}",

@@ -110,3 +110,23 @@ pass boundaries are preserved, so a segment never crosses either. A single
 overlong event forms a segment on its own. Frame selection is deterministic:
 up to twelve frames per segment, targeting ten, and fewer when the segment has
 fewer usable images.
+
+## Home Assistant (opt-in)
+
+Home Assistant discovery is **off by default**. Enable it on the Notifications
+page ("Home Assistant discovery"). When enabled, suslik publishes a discovery
+config (retained) on `homeassistant/sensor/<unique_id>/config` for one sensor
+named "suslik pass", plus a retained availability topic `<prefix>/availability`
+with payloads `online`/`offline`. The existing custom pass topic
+(`<prefix>/pass`) and its `pass-v1` schema remain unchanged and additive.
+
+The entity is one sensor per installation (unique_id derived from the MQTT topic
+prefix), not one per pass. Its state is `{{ value_json.status }}` of the
+existing pass payload; pass data is exposed as JSON attributes on the same
+topic. Availability uses a paho last-will of `offline` and publishes `online`
+on connect. Discovery is published once per MQTT connection; retained config
+makes reconnect recovery safe.
+
+No image bytes are sent over MQTT: frame URLs and `contact_url` remain
+relative references for Home Assistant to fetch over its existing authenticated
+route.
