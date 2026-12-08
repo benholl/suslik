@@ -111,4 +111,8 @@ LABEL org.opencontainers.image.title="suslik" org.opencontainers.image.version="
 # Datenverzeichnis kommt als Volume (leer = frisches System = Wizard). web_port bleibt 8199 im
 # Container; nach aussen mappt compose auf 8299.
 EXPOSE 8199
+# Security note (S6): container runs as root because /data is a root-owned volume
+# mount and the image ships no suslik user. A bare "USER" directive would break the
+# volume (root-owned /data) and cannot be tested in the thin-overlay deploy. Real fix:
+# create a suslik user (uid 1000), chown /data at the entrypoint, then USER 1000.
 CMD ["python", "verifyd.py", "--config", "verifyd.yaml"]
