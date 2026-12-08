@@ -2052,8 +2052,8 @@ class Dienst:
         self.bindung = {}
         self.speicher = SpeicherWache(self)
         self.frist = FristWache(self)
-        self.schlange = queue.Queue()
-        self.bg_schlange = queue.Queue()       # E2c: die Nicht-Analyse-Jobs, EINER zur Zeit
+        self.schlange = queue.Queue(maxsize=max(1, int(self.threads or 1) * 2))
+        self.bg_schlange = queue.Queue(maxsize=4)       # E2c: die Nicht-Analyse-Jobs, EINER zur Zeit
         self._arbeiter = []
         self._bg_arbeiter = None
         self._ende = threading.Event()
@@ -3725,7 +3725,7 @@ class Dienst:
         # zur Zeit (ein Strang), parallel zu den Analyse-Straengen — dieselbe
         # Gleichzeitigkeit, die der Dienst heute ueber getrennte Prozesse und
         # Platz-Klassen herstellt, nur ohne den zweiten GPU-Kontext.
-        (self.schlange if typ == "analyze" else self.bg_schlange).put(lauf)
+        (self.schlange if typ == "analyze" else self.bg_schlange).put(lauf, timeout=30)
 
     def arbeiter(self, nr):
         """EIN Rechenstrang: Jobs aus der Schlange holen, rechnen, antworten."""
@@ -4893,14 +4893,14 @@ class Dienst:
         self.startfolge_wache()                            # Fix Erst-Start K1: kein Bild-Weg vor der ersten Geometrie
         for i in range(self.threads):
             t = threading.Thread(target=self.arbeiter, args=(i,), name=f"rechner-{i}",
-                                 daemon=False)
+                                 daemon=True)
             t.start()
             self._arbeiter.append(t)
         # E2c: EIN Strang fuer alle Nicht-Analyse-Jobs — sie laufen damit einer zur
         # Zeit, wie heute ueber den Job-Lock des Dienstes (Inventur §B.1), aber
         # parallel zu den Analyse-Straengen im selben Prozess und Kontext.
         self._bg_arbeiter = threading.Thread(target=self.bg_arbeiter, name="hintergrund",
-                                             daemon=False)
+                                             daemon=True)
         self._bg_arbeiter.start()
 
     def startfolge_wache(self):
@@ -4933,9 +4933,15 @@ class Dienst:
         while self.offen_n() and time.monotonic() < ende:
             time.sleep(0.2)
         for _ in self._arbeiter:
-            self.schlange.put(None)
+            try:
+                self.schlange.put(None, timeout=5)
+            except queue.Full:
+                pass
         if self._bg_arbeiter is not None:
-            self.bg_schlange.put(None)
+            try:
+                self.bg_schlange.put(None, timeout=5)
+            except queue.Full:
+                pass
         for t in self._arbeiter + ([self._bg_arbeiter] if self._bg_arbeiter else []):
             t.join(timeout=max(1.0, ende - time.monotonic()))
         self.frist.__exit__()
