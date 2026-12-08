@@ -95,7 +95,7 @@ def grenzen(cfg, platz_stumm_s, vorlauf_takt_s):
     else:
         abholen = faktor * (float(cfg["poll_interval"]) + abruf_s)
     # Im Altmodus ohne Worker pulst kein Platz; dort deckt die Analysefrist eine Runde des Abholers.
-    plaetze = platz_stumm_s if cfg.get("worker", True) else float(cfg["analyse_timeout_s"])
+    plaetze = platz_stumm_s if cfg.get("worker", True) else float(cfg.get("analyse_timeout_s", 600))
     return {"abholen": abholen, "plaetze": plaetze,
             "melde-spur": faktor * (w["spur_warte_s"] + w["sende_max_s"]),
             "vorlauf": faktor * (vorlauf_takt_s + w["abruf_grund_s"]),

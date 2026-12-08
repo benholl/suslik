@@ -8835,6 +8835,8 @@ class Service:
         # alle DIESES Objekt; `_worker_obj` bleibt die lesende Eigenschaft der
         # Bestandsleser (/health, Systemseite, Rueckfall-Zahlen).
         self._dienst_obj = None                   # WorkerDienst (lazy, s. worker_dienst)
+        self._worker_boot_fehlgeschlagen = False
+        self._worker_boot_grund = None
         self._dienst_lock = threading.Lock()      # nur EIN Objekt, auch bei zwei ersten Jobs
         # Bauplan Feldtempo T2 (T-E5): die Kartenpreise im Speicher. `_price_start` ist der
         # Stand der Preis-Datei beim Dienststart (None = noch nicht gelesen) und bleibt fuer
@@ -15359,7 +15361,7 @@ class Service:
                     name="worker")
             return self._dienst_obj
 
-    def worker_dienst_starten(self):
+    def worker_dienst_starten(self, frist_s=None):
         """Den Worker-Prozess im BOOT hochfahren -> True, wenn er laeuft.
 
         WARUM IM BOOT UND NICHT MEHR LAZY: der alte Worker startete beim ersten Job,
@@ -15386,19 +15388,28 @@ class Service:
         Worker haelt den Boot bis zu dieser Frist auf; ein Absturz faellt weiter sofort auf."""
         d = self.worker_dienst()
         if d is None:
+            self._worker_boot_fehlgeschlagen = False
             return False
-        frist_s = job_deadline(self.cfg)[0]
+        if frist_s is None:
+            frist_s = job_deadline(self.cfg)[0]
+        else:
+            frist_s = min(float(frist_s), float(job_deadline(self.cfg)[0]))
         t0 = time.monotonic()
         try:
             antwort = d.job({"typ": "ping"}, frist_s)
         except Exception as e:                             # noqa: BLE001
+            self._worker_boot_fehlgeschlagen = True
+            self._worker_boot_grund = f"{type(e).__name__}: {e}"
             self.log.warning(f"worker service did not come up at boot "
-                     f"({type(e).__name__}: {e}) — it will start with the first job")
+                     f"({type(e).__name__}: {e}) — first job will retry")
             return False
         if not (antwort or {}).get("ok"):
-            self.log.warning("worker service did not answer its boot ping — it will start "
-                     "with the first job")
+            self._worker_boot_fehlgeschlagen = True
+            self._worker_boot_grund = "no ok from boot ping"
+            self.log.warning("worker service did not answer its boot ping — first job will retry")
             return False
+        self._worker_boot_fehlgeschlagen = False
+        self._worker_boot_grund = None
         self.log.info(f"worker service answered its boot ping after {time.monotonic() - t0:.1f} s (deadline {frist_s} s)")
         return True
 
@@ -24402,18 +24413,31 @@ class Service:
         AUSDRUECKLICH warum, statt zu fehlen (K1): ein fehlendes Feld liest sich wie
         „in Ordnung"."""
         w = getattr(self, "_dienst_obj", None)
+        boot_fehl = bool(getattr(self, "_worker_boot_fehlgeschlagen", False))
+        boot_grund = getattr(self, "_worker_boot_grund", None)
         if w is None:
-            return {"laeuft": False,
-                    "grund": ("legacy subprocess mode (config 'worker' is off) — "
-                              "there is no worker service in this mode"
-                              if not self.cfg.get("worker", True)
-                              else "not started yet (it starts at boot or with the "
-                                   "first job)")}
+            r = {"laeuft": False,
+                 "grund": ("legacy subprocess mode (config 'worker' is off) — "
+                           "there is no worker service in this mode"
+                           if not self.cfg.get("worker", True)
+                           else "not started yet (it starts at boot or with the "
+                                "first job)"),
+                 "boot_fehlgeschlagen": boot_fehl}
+            if boot_grund:
+                r["boot_grund"] = boot_grund
+            return r
         try:
-            return w.zustand()
+            r = w.zustand()
+            if isinstance(r, dict):
+                r = dict(r)
+                r["boot_fehlgeschlagen"] = boot_fehl
+                if boot_grund:
+                    r["boot_grund"] = boot_grund
+            return r
         except Exception as e:                                # noqa: BLE001
             _logbuch.swallowed(_log, _logbuch.WARNING, "returning {'laeuft': None, 'grund': f'{type(e).__name__}: {e}'}")
-            return {"laeuft": None, "grund": f"{type(e).__name__}: {e}"}
+            return {"laeuft": None, "grund": f"{type(e).__name__}: {e}",
+                    "boot_fehlgeschlagen": boot_fehl}
 
     def null_serie_stand(self):
         """Der Stand der Anomalie-Wache fuer /health (E3.4) — rein lesend."""
@@ -37028,14 +37052,14 @@ def startup_selfcheck(svc):
     # Modellprozess neben ihm zu oeffnen (vier gleichzeitig offene Modelle druecken
     # den Erkennungs-Kosinus gemessen von 0,999753 auf 0,857, Probelauf 24.08.).
     try:
-        if svc.worker_dienst_starten():
+        if svc.worker_dienst_starten(60):
             erg("ok", "worker service up (compute threads warm, compiles built)")
         elif not cfg.get("worker", True):
             erg("info", "worker service disabled by config ('worker') — legacy "
                         "one-process-per-event path")
         else:
-            erg("warn", "worker service did not come up at boot — it will start "
-                        "with the first job (first event pays the compile cost)")
+            erg("warn", "worker service did not come up at boot — first job will retry "
+                        "(first event pays the compile cost)")
     except Exception as e:                            # Diagnose reisst den Start nie
         erg("warn", f"worker service start skipped: {type(e).__name__}: {str(e)[:80]}")
     try:
@@ -37323,9 +37347,16 @@ def main():
                           bool(cfg.get("pruef_log")), cfg.get("pruef_takt_s"))
     svc = Service(cfg, dry_alert=a.dry_alert)
     svc.config_pfad = a.config
+    # M2: worker child must not survive container stop/restart as an orphan.
+    atexit.register(svc.worker_stoppen)
+    def _start(_name, _fn):
+        try:
+            _fn()
+        except Exception as _e:                  # noqa: BLE001
+            svc.log.error(f"start {_name} failed ({type(_e).__name__}: {_e})")
 
     if a.once:
-        svc.start_publisher()                 # --once ist vollwertiger Testpfad (auch MQTT/Szenen)
+        _start("publisher", svc.start_publisher)                 # --once ist vollwertiger Testpfad (auch MQTT/Szenen)
         time.sleep(1)
         svc.processed.discard(a.once)
         entry = svc.process(a.once)
@@ -37341,7 +37372,7 @@ def main():
     # zeigte sonst in JEDEM Selfcheck-Fenster nach einem Config-Neustart minutenlang
     # CHECK "publisher not started", obwohl nichts kaputt ist. start_publisher haengt
     # nur an cfg und verbindet asynchron — es gibt keinen Grund, damit zu warten.
-    svc.start_publisher()
+    _start("publisher", svc.start_publisher)
     svc.kanaele_startzeile()              # .411: "Pushover not configured" EINMAL statt je Alarm
     # Zweiter Versuch Stufe 1 (29.09.2026): die Ereignis-Warteschlange steht VOR dem
     # Web-Server. Ein Ereignis, das waehrend des Starts ankommt, wartet darin bis
@@ -37370,10 +37401,11 @@ def main():
     # der Dienst merkt sich Server und Faden), damit die Selbstwache ihn allein neu starten kann (Entscheid 12).
     svc.webserver_starten()
     # Bauplan Lebenszeichen LZ5: der Sammler von /health direkt nach dem Webserver (erster Lauf sofort).
-    svc.start_health_sammler()
+    _start("health_sammler", svc.start_health_sammler)
     # E14 D3: die Zeile „Webview: port …" entfaellt, der Startblock sagt es (web UI … ready).
     startup_selfcheck(svc)                    # strukturierter Selbstcheck nach stdout (Roadmap 4/10)
-    prewarm_views(svc)                        # Bauplan Katalog-Fortschreibung PK2: Sichten im Hintergrund vorwaermen
+    if cfg.get("prewarm_views", False):
+        prewarm_views(svc)                        # Bauplan Katalog-Fortschreibung PK2: Sichten im Hintergrund vorwaermen (config-gated, M12)
     # EINMALIGER KALIBRIER-RING-RESET (User 03.09., Boeden-Neueichung): die
     # Bestands-Ringe wurden mit den ALTEN Boeden und teils ohne Pose-Wert
     # gefuellt und taugen nicht als Kalibrier-Grundlage. Beim ERSTEN Start
@@ -37482,26 +37514,26 @@ def main():
     except Exception as _kre:                                  # noqa: BLE001
         svc.log.warning(f"calibration reset failed ({type(_kre).__name__}: "
                 f"{_kre}) — will retry on next start, marker not advanced")
-    svc.start_koerper_auswerter()                 # Stufe KW12 Punkt 3b: vor der Wartung (Nachzug) und der Event-Queue
-    svc.start_koerper_abarbeiter()                # Koerper-Rueckstau KR1 Punkt 3: arbeitet die Koerper-Abfragen ab
-    svc.start_wartung()
-    svc.start_stoerungswaechter()
-    svc.start_plattenwache()                      # .313 Issue #25
-    svc.start_aufraeumer()                        # Bauplan Feldstau Stufe 1: raeumt auf Anstoss, nie im Analyse-Faden
+    _start("koerper_auswerter", svc.start_koerper_auswerter)                 # Stufe KW12 Punkt 3b: vor der Wartung (Nachzug) und der Event-Queue
+    _start("koerper_abarbeiter", svc.start_koerper_abarbeiter)                # Koerper-Rueckstau KR1 Punkt 3: arbeitet die Koerper-Abfragen ab
+    _start("wartung", svc.start_wartung)
+    _start("stoerungswaechter", svc.start_stoerungswaechter)
+    _start("plattenwache", svc.start_plattenwache)                      # .313 Issue #25
+    _start("aufraeumer", svc.start_aufraeumer)                        # Bauplan Feldstau Stufe 1: raeumt auf Anstoss, nie im Analyse-Faden
     svc.aufraeumen_anstossen()                    # erster Lauf gleich nach dem Start
-    svc.start_unbekannt_verbraucher()             # Stufe V1b: Verbraucher der Unbekannt-Stapel, erste Runde gleich
-    svc.start_selbstwache()                       # R(b) 01.09.: eigener /health-Puls, harter Exit bei Voll-Haenger
-    svc.start_melde_spur()                        # W3 Stufe 1 (.399): Versand-Nachwehen raus aus dem Analyse-Lock
-    svc.start_event_queue()                       # W3 Stufe 1 (.399): geordnete Event-Queue statt Timer-Herde
-    svc.start_platzwaechter()                     # P1: zieht Plaetze ein, deren Thread nie zurueckkehrt
+    _start("unbekannt_verbraucher", svc.start_unbekannt_verbraucher)             # Stufe V1b: Verbraucher der Unbekannt-Stapel, erste Runde gleich
+    _start("selbstwache", svc.start_selbstwache)                       # R(b) 01.09.: eigener /health-Puls, harter Exit bei Voll-Haenger
+    _start("melde_spur", svc.start_melde_spur)                        # W3 Stufe 1 (.399): Versand-Nachwehen raus aus dem Analyse-Lock
+    _start("event_queue", svc.start_event_queue)                       # W3 Stufe 1 (.399): geordnete Event-Queue statt Timer-Herde
+    _start("platzwaechter", svc.start_platzwaechter)                     # P1: zieht Plaetze ein, deren Thread nie zurueckkehrt
     _logbuch.start_pruef_takt(svc.pruef_beobachten)   # E9 Weg A: Pruef-Kanal, nur lesend
     _systemstat.sammler_starten(cfg, svc.systemstat_dienst, svc.log)   # .341: Systemzahlen alle 60 s
-    svc.start_nachhol()                   # gescheiterte Analysen spaeter stumm nachholen
-    svc.start_frigate_probe()             # .281: Schoner-Sperre aktiv proben (MQTT-Leerlauf)
-    svc.start_anwesenheit_takt()          # .408: Lauf-Marke je 15-min-Slot (Poll UND MQTT)
-    svc.start_live_aufsicht()             # Phase 4: Live-Engine-Supervisor (Autostart, wenn
+    _start("nachhol", svc.start_nachhol)                   # gescheiterte Analysen spaeter stumm nachholen
+    _start("frigate_probe", svc.start_frigate_probe)             # .281: Schoner-Sperre aktiv proben (MQTT-Leerlauf)
+    _start("anwesenheit_takt", svc.start_anwesenheit_takt)          # .408: Lauf-Marke je 15-min-Slot (Poll UND MQTT)
+    _start("live_aufsicht", svc.start_live_aufsicht)             # Phase 4: Live-Engine-Supervisor (Autostart, wenn
     #                                       ein Waechter enabled ist; Standalone-Erkennung)
-    svc.start_stream_steckbriefe()        # .186: echte Stream-Aufloesung je Kamera proben
+    _start("stream_steckbriefe", svc.start_stream_steckbriefe)        # .186: echte Stream-Aufloesung je Kamera proben
     #                                       (Kachel-Kopf ohne Quelltest-Klick, User 13.08.)
     # .371 (User 29.08.): Read me first zeigt sich nach JEDEM Dienststart einmal.
     # Die Marke wird hier geloescht; gesetzt wird sie erst, wenn jemand die Seite

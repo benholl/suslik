@@ -111,6 +111,7 @@ These are the settings most people touch (all set via the wizard/UI; names shown
   when the device does not bind — is still reported as a fallback. `openvino:CPU` is not offered by
   the wizard; set by hand, it computes on the CPU (the analysis worker runs its CPU engine, on the
   OpenVINO CPU runtime where the image has it), not on the GPU.
+- **`prewarm_views`** — warms case-file/person-name/reading-copy caches at boot (default off, M12); set `true` to restore the eager prewarm.
 - **`worker`** / **`worker_rss_max_mb`** — the persistent analysis worker (default on) keeps
   the models warm between events (the big per-event CPU win). It exits by itself
   after 15 min of quiet and restarts lazily; if its memory ever exceeds
