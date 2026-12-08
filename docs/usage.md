@@ -69,7 +69,7 @@ version that introduced the page — earlier days stay empty.
   framed, not a cut-out face). Its action is **View**, and the card opens that
   appearance's card in the live day view (`/live_alerts`). The card comes for every
   appearance that started outside the watcher's "Push pause" and in which nobody was
-  recognized, or, with "Also report unknown people next to recognized ones" on, in which
+  recognized, or, with "Also report unknown people in visits with a recognized person" on, in which
   names were recognized but other valid faces gave no name vote. The channel makes no
   difference: a watcher on MQTT only, one without any channel, or one with the "Unknown
   person" switches for Pushover and Telegram off gets these cards too, and there is no
@@ -112,14 +112,14 @@ version that introduced the page — earlier days stay empty.
 - **Camera events** — the flat event list with filters and paging, category badges, ground-truth
   buttons, and video links. Useful for drilling into a single event.
 - The former **To label** work list is gone; its address `/offen` now leads to the **Unknown**
-  tab, where faces are named per identity (see **People** below). Single events are labeled
+  tab, where faces are named per identity (see **Faces** below). Single events are labeled
   wherever the label buttons appear, for example on the event detail page: besides the person
   buttons and *Stranger*/*?* there is a **No person** button for false triggers (a video with
   nobody in it); one click closes the case and it stops counting as unknown. Passes whose
   whole clip contains no serious face get a quiet "no usable face in this pass" note in the
   list on the **Walk-throughs** tab instead of a warning badge and an unknown-visitor card.
 
-**People**
+**Faces**
 
 Body images, Body names and the parked Vision checks page sit in this section too.
 
@@ -149,18 +149,18 @@ Body images, Body names and the parked Vision checks page sit in this section to
     it runs in the background, caches its verdict per image, and the page reloads when it is
     done). Images that would likely be refused start unticked but stay clickable, because
     Frigate's verdict is the truth and suslik's detector is a different model.
-    **Transfer N selected to Frigate** asks for confirmation and then shows, per image, whether
+    **Send N to Frigate** asks for confirmation and then shows, per image, whether
     it was uploaded or the exact reason Frigate refused it.
   - *Deleted in Frigate* — your decision, nothing happens on its own. **Offer again** puts the
     image back on the candidate list (the next sync, including the automatic one, sends it),
     **respect the deletion** keeps it out for good.
   - *Exported earlier* — Frigate renames every reference it accepts, so suslik cannot tell by
     name whether these are still on the other side, and says so instead of guessing.
-  - *Only in Frigate* — **Import them into suslik** copies them into your library; nothing in
+  - *Only in Frigate* — **Import Frigate-only images into suslik** copies them into your library; nothing in
     Frigate changes. Import deliberately: your own earlier exports show up here too, renamed,
     and re-importing one duplicates it.
   - *Deselected* — images you skipped on purpose. The automatic sync skips them as well, and
-    **restore** puts one back on the candidate list.
+    **Restore** puts one back on the candidate list.
 - **Frigate only accepts uploads while its own face recognition is on.** A live line at the top
   of the page reads that from Frigate as the page loads (on, off, or unknown). With
   `face_recognition.enabled: false` in your Frigate config every upload comes back as HTTP 400.
@@ -172,7 +172,6 @@ Body images, Body names and the parked Vision checks page sit in this section to
   message, and the automatic export skips a round instead of racing a running transfer.
 
 **Configuration**
-
 Test one pass and Camera calibration sit in this section too; Camera calibration is shown in Expert
 mode only.
 
@@ -215,9 +214,12 @@ Graphics card, Frigate connection and Reference sync sit in this section too.
   stats view (cache included, labelled as such). **Event queue** shows the MQTT waiting line;
   in poll mode nothing waits there (events come straight from the sweep), so the card says so
   instead of a zero. **Backlog** shows how many events of the current catch-up are still open,
-  with a history bar so you can see it drain. The **Live** button next to the title refreshes
-  the page every 5 seconds with fresh samples for up to 5 minutes, then it switches back on
-  its own; leaving the page ends it as well.
+  with a history bar so you can see it drain; its last line, *Body recognition*, shows how many
+  body queries wait and how old the oldest is; it always shows with body recognition on,
+  otherwise while any wait (see
+  [person-recognition.md](person-recognition.md)). The **Live** button next to the title
+  refreshes the page every 5 seconds with fresh samples for up to 5 minutes, then it switches
+  back on its own; leaving the page ends it as well.
 
 ## Enrollment (teaching suslik a person)
 
@@ -229,7 +231,7 @@ the day-to-day path; to work through your event history in one guided go, see
    (up to three per event), generates enrollment suggestions (**People → Faces to add**) for
    people it already knows, and clusters faces it doesn't recognize into the **Unknown** tab.
    For a known person, the check button next to an event picture on their page goes further:
-   it looks at every frame of that event, measures face quality with a reference-free score
+   it samples the frames of that event, measures face quality with a reference-free score
    and offers the best new pictures grouped by view (left, front, right). A second button on
    the pass card does the same for the other events of that walk — several cameras give the
    better angle. The pictures are prepared when you ask for them, not in the background: the
@@ -263,10 +265,16 @@ and matches it against your references over time. It reports one of:
 - **unknown** — a face was seen but didn't match any reference confidently.
 - **disagreement** — suslik confirms a *different* person than Frigate's label (the case suslik
   exists to catch).
+- **possible stranger** — a usable face at least 100 pixels wide that passes the recognition
+  checks, while no known person was confirmed.
 - (plus bookkeeping categories for "Frigate labeled but no usable face", "both unknown", etc.)
 
-Alerts fire only for the categories you enable (disagreement by default), with a global cooldown
-so continuous presence doesn't spam you.
+Event alerts fire only for the categories you enable (by default disagreement and possible
+stranger), with a global cooldown so continuous presence doesn't spam you. The third category ticked
+by default, *a known person was recognized*, raises no event alert: it sends the Telegram message and
+the MQTT message `szene_erkannt` for the people recognized on a walk-through. On Pushover a
+recognized person comes through the presence notification (`anwesenheit_push`, on by default, with
+its own cooldown).
 
 Live watchers alert on a separate path these categories do not govern. MQTT reports every
 person at the first face. Pushover and Telegram report a known person as soon as the name

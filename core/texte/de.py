@@ -17,11 +17,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} Bilder",
     "gesichter.galerie.gemischt": "Katalog wirkt gemischt",
     "gesichter.galerie.vorschlag": "{n} Vorschläge zum Entfernen",
-    "gesichter.galerie.knopf_entfernen": "entfernen",
-    "gesichter.galerie.knopf_aehnliche": "passende Gesichter suchen",
+    "gesichter.galerie.knopf_entfernen": "Foto entfernen",
+    "gesichter.galerie.knopf_entfernen_aria": "Foto {ref} von {person} entfernen",
+    "gesichter.galerie.knopf_aehnliche": "Treffer suchen",
     "gesichter.galerie.knopf_qs": "Qualitätscheck",
-    "gesichter.galerie.knopf_loeschen": "Person löschen…",
-    "gesichter.galerie.knopf_umbenennen": "Person umbenennen\u2026",
+    "gesichter.galerie.knopf_loeschen": "Person löschen",
+    "gesichter.galerie.knopf_umbenennen": "Person umbenennen",
     "gesichter.galerie.hinweis_leer": "noch keine Bilder",
     "gesichter.upload.titel": "Foto hochladen",
     "gesichter.upload.attr_person": "bestehende Person…",
@@ -52,8 +53,9 @@ T = {
     "kameras.steckbrief.fertig": "wird beim n\u00e4chsten Neustart neu ermittelt",
     "readme.einleitung": 'Ich habe das hier geschrieben, weil diese Fragen immer wieder kamen.',
     "readme.kontakt": 'Ich freue mich über Rückmeldung:',
-    "readme.titel": "Hilfe & Doku",
-        "readme.knopf": "Hilfe & Doku",
+    "readme.titel": 'Hilfe & Doku',
+        "readme.knopf": 'Hilfe & Doku',
+
         "readme.schliessen": 'Schliessen',
     "readme.zurueck": 'Zurück',
         "readme.fuss": 'Dieser Text erscheint nach jedem Neustart einmal.',
@@ -101,12 +103,30 @@ T = {
     "readme.lernen.titel": 'Wie lerne ich neue Gesichter?',
     "readme.lernen.text": 'So lerne ich mit meinem System:\n\nGesichts-Lernlauf. Auf einem neuen System das Erste. Je nach Hardware die letzten 500 Ereignisse, mit Reserve 1000. Das Programm holt die Ereignisse mit Person, gruppiert sie und legt Bilder zusammen. Bekannte ordnet es selbst zu. Unbekannte sammelt es als Gruppe, und ich gebe der Gruppe einen Namen. Das gibt den Grundstock. Greift nur bei Gesichtern, die sauber erkannt wurden.\n\nHeute. Steht der Grundstock, kommt Neues von hier dazu: Ereignis oder Person anklicken, Gesicht übernehmen.\n\nBekannte Personen. Person auswählen, passende Gesichter suchen lassen. Hier benenne ich eine Person auch um, wenn im Namen ein Tippfehler steckt. Das Programm zieht den neuen Namen durch die Bestände nach, auch durch die alten Ereignisse. Protokolle und Sicherungen behalten den alten Namen.\n\nPersonen-Lernlauf. Den gibt es daneben, für Personen ohne erkennbares Gesicht. Dazu schreibe ich später mehr.\n\nQualität. Den Reiter nutze ich regelmäßig. Er zeigt, wie gut die Bilder einer Person wirklich sind, welche zu schwach sind und welche sich mit einer anderen Person überschneiden. Zu ähnliche nehme ich raus.\n\nDen Reiter Unbekannte gibt es noch aus einer früheren Fassung. Ich nutze ihn nicht.',
     "readme.mqtt.titel": "MQTT-Meldungen",
-    "readme.mqtt.text": "Seit 0.1.1.058 hat jede Live-Wächter-Nachricht das Feld event; Automatisierungen filtern darauf. faces_recognized und appearance_ended sind neu; die alten Felder bleiben.\n\nTopic [prefix]/live/[camera], QoS 0, kein Retain. Verpasste Nachrichten werden nicht nachgesendet.\n\nJe Auftritt in dieser Reihenfolge:\n\nface_found: erstes gültiges Gesicht. Enthält Score und, falls vorhanden, einen vorläufigen Namen in schnell_urteil (Schnellurteil).\n\nface_recognized: ein Name hat genug Stimmen. Einmal pro Name, mit stufe (Stufe) in schnell_urteil.\n\nfaces_recognized: direkt danach. faces listet alle Namen des Auftritts bis dahin, jeweils mit name und stufe.\n\nappearance_ended: der Auftritt ist vorbei. reason ist no_face, wenn die Zeit unter „Besuch endet nach“ abgelaufen ist, oder stopped, wenn Wächter oder Engine stoppt. Plus faces und duration_s vom ersten bis zum letzten Gesicht.\n\ndisturbance: gestörter Wächter mit state disturbed, Entwarnung mit state recovered. Höchstens eine pro Wächter und 10 Minuten; der neueste Zustand folgt.\n\nstufe: clear = deutlich über der Schwelle, narrow = knapp darüber, below = knapp darunter, none = weit darunter oder nicht messbar.\n\n„Push-Pause“ bremst Pushover und Telegram, nie MQTT.",
+    "readme.mqtt.text":
+        "Seit 0.1.1.058 hat jede Live-Wächter-Nachricht das Feld event; Automatisierungen filtern darauf. "
+        "faces_recognized und appearance_ended sind neu; die alten Felder bleiben.\n\nTopic [Präfix]/live/[Kamera], "
+        "QoS 0, kein Retain. Verpasste Nachrichten werden nicht nachgesendet.\n\nJe Auftritt in dieser Reihenfolge:\n\n"
+        "face_found: erstes gültiges Gesicht. Enthält Score und, falls vorhanden, einen vorläufigen Namen in "
+        "schnell_urteil (Schnellurteil).\n\nface_recognized: ein Name hat genug Stimmen. Einmal pro Name, mit stufe "
+        "(Stufe) in schnell_urteil.\n\nfaces_recognized: direkt danach. faces listet alle Namen des Auftritts bis "
+        "dahin, jeweils mit name und stufe.\n\nappearance_ended: der Auftritt ist vorbei. reason ist no_face, wenn die "
+        "Zeit unter „Besuch endet nach“ abgelaufen ist, oder stopped, wenn Wächter oder Engine stoppt. Plus faces und "
+        "duration_s vom ersten bis zum letzten Gesicht.\n\ndisturbance: gestörter Wächter mit state disturbed, "
+        "Entwarnung mit state recovered. Höchstens eine pro Wächter und 10 Minuten; der neueste Zustand folgt.\n\n"
+        "stufe: clear = deutlich über der Schwelle, narrow = knapp darüber, below = knapp darunter, none = weit "
+        "darunter oder nicht messbar.\n\n„Push-Pause“ bremst Pushover und Telegram, nie MQTT.",
+
     "readme.persoenlich.titel": 'Persönliches',
     "readme.persoenlich.text": 'Das hier ist reines Hobby. Es macht mir Spaß, als Senior IT-Architekt mit KI etwas zu entwickeln. Entwickelt wird komplett mit Claude Code, überwiegend mit Fable 5, für die Agenten mit Opus 5.\n\nWas ich mir wünsche, ist Rückmeldung, und es freut mich, wenn jemand das System einsetzt. Das ist mein Lohn.',
     "kameras.titel": "Kameras",
     "kameras.sub":
-        "Das Kästchen auf dieser Seite entscheidet, ob suslik eine Kamera nutzt: hakt du es ab, holt und prüft suslik keine Events dieser Kamera mehr, auch keine von Frigate vergebenen Namen. Eine in Frigate <b>ausgeschaltete</b> Kamera sendet keine Events. <b>Zonen</b> filtern nur Events. <a href=\"/kameras?refresh=1\">Aktualisieren</a>.",
+        "Live aus deiner Frigate-Config gelesen. Das Häkchen entscheidet, ob suslik eine Kamera nutzt: nimmst du es "
+        "raus, holt und prüft suslik keine Events dieser Kamera, auch keine Namen, die Frigate vergeben hat. Eine in "
+        "Frigate <b>ausgeschaltete</b> Kamera liefert keine Events. Hakst du <b>Zonen</b> an, prüft suslik nur Events, "
+        "die in diese Zonen kamen; hat Frigate schon einen Namen vergeben, prüft suslik ihn trotzdem. "
+        '<a href="/kameras?refresh=1">Neu laden</a>.',
+
     "kameras.banner.config_fehler":
         "Die Frigate-Config ließ sich nicht lesen: {fehler}",
     "kameras.karte.verwenden": "diese Kamera verwenden",
@@ -117,7 +137,9 @@ T = {
     "kameras.karte.rec_aus": "keine Aufnahme",
     "kameras.karte.pill_aus": "in Frigate aus",
     "kameras.karte.pill_keine_detektion_titel":
-        "Frigate hat auf diesem Stream keine Personenerkennung, daher können hier keine Personen-Events ankommen. In Frigate aktivieren oder anderen Stream nutzen.",
+        "Frigate hat auf diesem Stream keine Personenerkennung, daher können hier keine Personen-Events ankommen. In "
+        "Frigate aktivieren oder anderen Stream nutzen.",
+
     "kameras.karte.pill_keine_detektion": "keine Objekterkennung in Frigate",
     "kameras.karte.prio": "Priorität",
     "kameras.prio.low": "niedrig",
@@ -165,7 +187,9 @@ T = {
     "areas.verwaltung.knopf_anlegen": "Bereich anlegen",
     "areas.verwaltung.titel_zuweisen": "Kameras zuweisen",
     "areas.verwaltung.satz_zuweisen":
-        "Jede Kamera ist in genau einem Bereich; nicht zugewiesene Kameras bleiben in 'Default'. Das Speichern wirkt ohne Neustart.",
+        "Jede Kamera ist in genau einem Bereich; nicht zugewiesene Kameras bleiben in 'Default'. Das Speichern wirkt "
+        "ohne Neustart.",
+
     "areas.verwaltung.pill_nicht_gesehen": "nicht gesehen",
     "areas.verwaltung.attr_nicht_gesehen":
         "früher zugewiesen, gerade nicht in Frigate",
@@ -292,7 +316,7 @@ T = {
         "Alle Empfohlenen übernehmen ({n})",
     "aehnliche.vorschlaege.knopf_gewaehlt":
         "Ausgewählte für {person} übernehmen",
-    "aehnliche.vorschlaege.knopf_neu": "erneut suchen",
+    "aehnliche.vorschlaege.knopf_neu": "Erneut suchen",
     "aehnliche.vorschlaege.fuss":
         "Stand {stand} · empfohlen = sicher {person} + "
         "Referenzqualität",
@@ -310,6 +334,7 @@ T = {
     "aehnliche.vorrat.auch_anker": "auch in einer Gesichtsgruppe",
     "aehnliche.vorrat.knopf_gewaehlt": "Ausgewählte zu {person} übernehmen",
     # ------------------------------------------------- routes/frigate ---
+    "frigate.titel": "Frigate",
     "frigate.verbindung.titel": "Verbindung",
     "frigate.verbindung.satz":
         "Mein Programm liest Events und Snapshots über die HTTP-API "
@@ -331,11 +356,15 @@ T = {
     "frigate.kameras.knopf": "Kameras verwalten",
     "frigate.sync.titel": "Abgleich",
     "frigate.sync.satz":
-        "Vergleicht die beiden Gesichtsbibliotheken: geprüfte Gesichter an Frigate senden und solche importieren, die nur in Frigate sind. Dies ist der manuelle Prüfschritt; der Auto-Abgleich läuft separat.",
+        "Vergleicht die Gesichter auf beiden Seiten: geprüfte Gesichter an Frigate senden und Gesichter importieren, "
+        "die nur Frigate hat. Das ist der manuelle Prüfschritt; der automatische Export nach neuen Referenzen "
+        "(Einstellung frigate_sync, falls an) läuft getrennt davon.",
     "frigate.sync.knopf": "Durchsehen &amp; abgleichen",
     "frigate.fr.titel": "Frigates eigene Gesichtserkennung",
     "frigate.fr.satz":
-        "Frigate hat eine eigene Gesichtserkennung. suslik funktioniert mit oder ohne sie. Der Schalter liegt in Frigates Config (hier live gelesen) und entscheidet, ob Referenz-Uploads angenommen werden.",
+        "Frigate hat eine eigene Gesichtserkennung. suslik funktioniert mit oder ohne sie. Der Schalter liegt in "
+        "Frigates Config (hier live gelesen) und entscheidet, ob Referenz-Uploads angenommen werden.",
+
     "frigate.fr.beweis_unbekannt": "Zustand unbekannt — {detail}",
     "frigate.js.url_fehlt": "Frigate-URL eingeben",
     "frigate.js.fehler": "Fehler:",
@@ -395,23 +424,37 @@ T = {
     "konfiguration.kette.zeile_kosten": "Kosten: {kosten}",
     "konfiguration.kette.titel": "Erkennungskette",
     "konfiguration.kette.satz":
-        "Bedingung \"nur_wenn_gesicht_leer\": Der Schritt läuft nur, wenn der Gesichtspfad im ganzen Durchgang nicht alle bestätigen konnte, nie bei einem einzelnen Event.",
+        'Welche Erkenner laufen. Bedingung "nur_wenn_gesicht_leer": Der Schritt läuft nur, wenn der Gesichtspfad im '
+        "ganzen Durchgang nicht alle bestätigen konnte, nie bei einem einzelnen Event. Die Kette beginnt immer mit dem "
+        "Gesichtspfad.",
+
     "konfiguration.knopf_speichern": "Speichern + neu starten",
     "konfiguration.kette_blatt.hinweis":
         "Änderungen werden protokolliert (config_audit.jsonl); "
         "nach dem Speichern startet der Dienst sauber neu.",
     "antwort.support_token_neu": "neuer Support-Token erzeugt — der alte ist ungültig; jetzt kopieren, er wird nur dieses eine Mal angezeigt",
     "konfiguration.neustart.titel": "Verarbeitungsdienst neu starten",
-    "konfiguration.neustart.satz": "Startet den Dienst an Ort und Stelle neu (der Container läuft weiter; Daten bleiben). Bei hängender Verarbeitung verwenden; ausstehende Events werden nach dem Neustart fortgesetzt.",
+    "konfiguration.neustart.satz":
+        "Startet den Dienst an Ort und Stelle neu (der Container läuft weiter; Daten bleiben). Bei hängender "
+        "Verarbeitung verwenden; ausstehende Events werden nach dem Neustart fortgesetzt.",
+
     "konfiguration.neustart.knopf": "Verarbeitung neu starten",
     "konfiguration.neustart.frage": "Dienst jetzt neu starten? Die Verarbeitung pausiert ein paar Sekunden.",
     "antwort.neustart": "Neustart läuft — diese Seite antwortet in wenigen Sekunden wieder.",
     "konfiguration.support.titel": "Fern-Support-Zugriff",
-    "konfiguration.support.satz": "Der Support-Token kann den ganzen Datenordner herunterladen (Config maskiert) sowie sechs Fernaktionen: Neustart, Wiederholung, Feinmessung, Debug-Umschaltung, Datei-Prüfung und Cache-Leeren. suslik liefert reines HTTP; ohne TLS-Reverse-Proxy reist der Token unverschlüsselt. Wie ein Passwort behandeln.",
+    "konfiguration.support.satz":
+        "Der Support-Token kann den ganzen Datenordner herunterladen (Config maskiert): Logs, Gesichter, Körperbilder "
+        "echter Personen und mehr. Dazu erlaubt er sechs Fernaktionen: Neustart, erneutes Einspielen, Feinmessung, "
+        "Debug ein/aus, Dateiprobe und Cache leeren. Der Ein/Aus-Schalter support_zugriff steht in der Tabelle unten, "
+        "Standard aus. suslik liefert reines HTTP; ohne TLS-Reverse-Proxy reist der Token unverschlüsselt. Behandle "
+        "ihn wie ein Passwort.",
     "konfiguration.support.token_gesetzt": "Ein Support-Token ist gesetzt.",
     "konfiguration.support.token_fehlt": "Noch kein Support-Token.",
     "konfiguration.support.knopf_token": "Neuen Token erzeugen",
-    "konfiguration.support.einmal_hinweis": "Der Token wird genau einmal nach dem Erzeugen angezeigt. Jetzt kopieren — er kann nicht wiederhergestellt werden; danach wird nur ••• angezeigt.",
+    "konfiguration.support.einmal_hinweis":
+        "Der Token wird genau einmal nach dem Erzeugen angezeigt. Jetzt kopieren — er kann nicht wiederhergestellt "
+        "werden; danach wird nur ••• angezeigt.",
+
     "konfiguration.titel": "Erweiterte Einstellungen",
     "konfiguration.kopf.satz1":
         "Änderungen werden protokolliert (config_audit.jsonl); "
@@ -434,11 +477,15 @@ T = {
     "konfiguration.param.clip_aufnahme_deckel_s": "Clip-Warte-Obergrenze (Sekunden)",
     "konfiguration.param.live_verworfen_speichern": "Verworfene Live-Frames speichern",
 
+
     "konfiguration.frigate_auth.erkl_password":
         "Passwort zu diesem Konto. Es liegt bei den \u00fcbrigen Einstellungen unter "
         "/data und wird nie wieder angezeigt \u2014 leer lassen beh\u00e4lt es",
     "konfiguration.frigate_auth.erkl_tls":
-        "Frigates TLS-Zertifikat prüfen. Der authentifizierte Port (8971) liefert ein selbstsigniertes Zertifikat. Die Verifikation nur für diesen Port über HTTPS deaktivieren, falls das Zertifikat nicht ersetzt wurde.",
+        "Frigates TLS-Zertifikat pr\u00fcfen. Frigates authentifizierter Port (8971) bringt ab Werk ein "
+        "selbstsigniertes Zertifikat mit; schalte das aus, wenn du ihn per HTTPS ansprichst und das Zertifikat nicht "
+        "ersetzt hast.",
+
     "konfiguration.frigate_auth.pw_gesetzt": "gespeichert \u2014 leer lassen beh\u00e4lt es",
     "konfiguration.frigate_auth.pw_leer": "kein Passwort gespeichert",
     "konfiguration.abschnitt_alle": "Alle Parameter",
@@ -504,9 +551,9 @@ T = {
     "lernanker.detail.skip_weiter": "Diese Gruppe überspringen",
     "lernanker.detail.skip_zurueck": "Überspringen — zurück zu den "
         "Gruppen",
-    "lernanker.detail.knopf_ja": "Ja, das ist {name}",
-    "lernanker.detail.knopf_andere": "Jemand anderes &#8230;",
-    "lernanker.detail.knopf_benennen_easy": "Diese Gruppe benennen &#8230;",
+    "lernanker.detail.knopf_ja": "{name} bestätigen",
+    "lernanker.detail.knopf_andere": "Andere Person wählen",
+    "lernanker.detail.knopf_benennen_easy": "Diese Gruppe benennen",
     "lernanker.detail.knopf_alle": "Alle Empfohlenen auswählen",
     "lernanker.detail.knopf_keine": "Alle abwählen",
     "lernanker.detail.attr_name": "Personenname (neu oder bestehend)",
@@ -528,7 +575,7 @@ T = {
         "Referenzen bleiben. Das lässt sich nicht rückgängig "
         "machen.",
     "lernanker.liste.knopf_alte":
-        "Alle alten Läufe löschen ({neuester} bleibt)",
+        "Alte Läufe löschen",
     "lernanker.liste.lauf_zeile":
         "Einen Lauf löschen — entfernt alle seine Gruppen und "
         "gesammelten Bilder endgültig (bereits übernommene "
@@ -538,6 +585,7 @@ T = {
     "lernanker.titel": "Ankergruppen",
     "lernanker.liste.leer":
         "Noch keine Gruppen. Zuerst einen Lernlauf durchführen (Vorbereiten → Sammeln → Gruppieren).",
+
     "lernanker.liste.leer_link": "Lernlauf-Seite öffnen",
     "lernanker.liste.kopf":
         "{n} Gruppen aus {ges} ankertauglichen Gesichtern — {ok} "
@@ -562,14 +610,16 @@ T = {
     "syncauswahl.titel": "Durchsehen &amp; abgleichen — Referenzen "
         "nach Frigate",
     "syncauswahl.kopf.satz":
-        "Frigate lehnt Referenzen ohne erkennbares Gesicht ab. Diese Seite prüft das vorher, listet Kandidaten und sendet nur angehakte. Der Auto-Abgleich nutzt dieselbe Überspring-Liste.",
+        "Frigate lehnt Referenzen ohne erkennbares Gesicht ab. Diese Seite prüft das vorher, listet Kandidaten und "
+        "sendet nur angehakte. Der Auto-Abgleich nutzt dieselbe Überspring-Liste.",
+
     "syncauswahl.fehler.titel": "Kandidaten nicht verfügbar",
     "syncauswahl.fehler.satz":
         "Die Kandidatenliste braucht ein erreichbares Frigate — "
         "seine Gesichter sind die eine Hälfte des Vergleichs.",
     "syncauswahl.link_diagnose_auf": "Diagnose öffnen",
     "syncauswahl.link_diagnose": "Diagnose",
-    "syncauswahl.link_system": "zurück zu System",
+    "syncauswahl.link_system": "Zurück zu System",
     "syncauswahl.kachel.frigate_abgelehnt":
         "Frigate hat abgewiesen: {fehler}",
     "syncauswahl.kachel.pruefe": "prüfe …",
@@ -579,11 +629,11 @@ T = {
     "syncauswahl.kachel.kein_gesicht": "kein Gesicht erkennbar",
     "syncauswahl.kachel.kein_grund": "kein Grund angegeben",
     "syncauswahl.kachel.senden": "senden",
-    "syncauswahl.kachel.knopf_skip": "überspringen",
+    "syncauswahl.kachel.knopf_skip": "Überspringen",
     "syncauswahl.kachel.attr_skip":
         "Dieses Bild nie senden — wird gemerkt, auch der "
         "automatische Abgleich überspringt es",
-    "syncauswahl.kachel.knopf_restore": "zurückholen",
+    "syncauswahl.kachel.knopf_restore": "Zurückholen",
     "syncauswahl.kachel.attr_restore":
         "Dieses Bild zurück auf die Kandidatenliste setzen",
     "syncauswahl.geloescht.satz_import":
@@ -591,7 +641,7 @@ T = {
     "syncauswahl.geloescht.satz_export":
         "wurde unter genau diesem Namen gesendet und ist dort jetzt weg",
     "syncauswahl.geloescht.badge": "in Frigate gelöscht",
-    "syncauswahl.knopf_anbieten": "wieder anbieten",
+    "syncauswahl.knopf_anbieten": "Wieder anbieten",
     "syncauswahl.geloescht.attr_anbieten":
         "Zurück auf die Kandidatenliste — der nächste Abgleich "
         "(manuell oder automatisch) sendet es wieder",
@@ -622,7 +672,8 @@ T = {
         "{n} früher gesendet (Frigate hat sie umbenannt)",
     "syncauswahl.bilanz.abgewaehlt": "{n} abgewählt",
     "syncauswahl.bilanz.vorrat": "{n} Referenz(en) nur lokal (Embedding-basiert, nicht übertragbar)",
-    "syncauswahl.bilanz.nur_frigate": "{n} Referenzbild(er) existieren nur in Frigate",
+    "syncauswahl.bilanz.nur_frigate": "{n} Referenzbild(er) nur in Frigate",
+
     "syncauswahl.bilanz.je_person": "In Frigate, je Person:",
     "syncauswahl.bilanz.kandidaten.eins": "{n} Kandidat",
     "syncauswahl.bilanz.kandidaten.viele": "{n} Kandidaten",
@@ -648,8 +699,7 @@ T = {
         "suslik schreibt gerade nicht nach Frigate.",
     "syncauswahl.knopf_alle": "Alle auswählen",
     "syncauswahl.knopf_keine": "Alle abwählen",
-    "syncauswahl.knopf_transfer": "{n} Ausgewählte nach Frigate "
-        "übertragen",
+    "syncauswahl.knopf_transfer": "{n} an Frigate senden",
     "syncauswahl.leer.titel": "Nichts zu senden",
     "syncauswahl.leer.satz":
         "Jede Referenz hat Frigate entweder schon erreicht oder ist "
@@ -661,7 +711,10 @@ T = {
     "syncauswahl.gruppe.prueft": "{n} noch in Prüfung",
     "syncauswahl.geloescht.zusatz": "— deine Entscheidung",
     "syncauswahl.geloescht.satz":
-        "Bleibt in deiner Bibliothek, ist aber unter diesem Namen nicht mehr in Frigate. suslik sendet ohne deine Entscheidung nie erneut, da das Löschen absichtlich sein kann. 'Wieder anbieten' erlaubt das Senden einschließlich Auto-Abgleich; 'Löschung respektieren' blockiert dauerhaft.",
+        "Bleibt bei deinen Referenzen, ist aber unter diesem Namen nicht mehr in Frigate. suslik sendet ohne deine "
+        "Entscheidung nie erneut, da das Löschen absichtlich sein kann. 'Wieder anbieten' erlaubt das Senden "
+        "einschließlich Auto-Abgleich; 'Löschung respektieren' blockiert dauerhaft.",
+
     "syncauswahl.aufklapp": "— anzeigen",
     "syncauswahl.api.titel":
         "{n} früher exportiert — Frigate führt sie unter "
@@ -684,10 +737,13 @@ T = {
         "kopiert sie in deine Referenzen; in Frigate ändert sich "
         "nichts.",
     "syncauswahl.import.warnung":
-        "Achtung: Der Import kann Gesichter duplizieren, da Frigate Uploads umbenennt und suslik sie nicht unterscheiden kann. Vor dem Import prüfen.",
-    "syncauswahl.import.knopf": "Nur-in-Frigate-Bilder in suslik importieren",
+        "Achtung: Der Import kann Gesichter duplizieren, da Frigate Uploads umbenennt und suslik sie nicht "
+        "unterscheiden kann. Vor dem Import prüfen.",
+    "syncauswahl.import.knopf": "Bilder, die nur Frigate hat, importieren",
     "syncauswahl.raus.satz":
-        "Bewusst übersprungen: Bleibt in deiner Bibliothek und wird nie nach Frigate gesendet, auch nicht beim Auto-Abgleich. 'Zurückholen' setzt es zurück auf die Kandidatenliste.",
+        "Bewusst übersprungen: Bleibt bei deinen Referenzen und wird nie nach Frigate gesendet, auch nicht beim "
+        "Auto-Abgleich. 'Zurückholen' setzt es zurück auf die Kandidatenliste.",
+
     "syncauswahl.alter.unbekannt": "Alter unbekannt",
     "syncauswahl.alter.sekunden": "vor {s} s",
     "syncauswahl.alter.minuten": "vor {m} min",
@@ -704,7 +760,9 @@ T = {
     "syncauswahl.ergebnis.dauer": "dauerte {n} s",
     # ---------------------------------------------------- routes/live ---
     "live.hinweis_cpu":
-        "Auf CPU kostet jeder Wächter: ein Frame-Check dauert ~1–2 s (GPU: <1 s), und Wächter konkurrieren um CPU. Mit einem starten.",
+        "Auf CPU kostet jeder Wächter: ein Frame-Check dauert ~1–2 s (GPU: <1 s), und Wächter konkurrieren um CPU. Mit "
+        "einem starten.",
+
     "live.zeile.alter": "({tage} Tag(e) alt)",
     "live.test.zeile":
         "Quellentest {wann}: {aufloesung} → {skala}, {bilder_s} "
@@ -765,8 +823,8 @@ T = {
         "Frigate",
     "live.kachel.pill_fremd": "nicht in Frigate",
     "live.knopf_test": "Quellentest ausführen",
-    "live.knopf_enable": "Einschalten",
-    "live.knopf_disable": "Ausschalten",
+    "live.knopf_enable": "Wächter einschalten",
+    "live.knopf_disable": "Wächter ausschalten",
     "live.banner.kameraliste":
         "Die Frigate-Kameraliste ließ sich nicht lesen: {fehler}",
     "live.sperre.cpu_titel": "CPU-Modus",
@@ -794,7 +852,7 @@ T = {
     "live.warnung.satz": "Live {n} hat ungespeicherte Änderungen.",
     "live.warnung.speichern": "Speichern und wechseln",
     "live.warnung.verwerfen": "Verwerfen",
-    "live.warnung.bleiben": "Hier bleiben",
+    "live.warnung.bleiben": "Weiter bearbeiten",
     "live.kein_platz": "{kamera} hat keinen Platz, und alle Plätze sind belegt. Leere zuerst einen Platz.",
     "live.abschnitt.engine": "Engine und Auslastung",
     "live.leer.titel": "Keine Kameras gefunden.",
@@ -887,6 +945,7 @@ T = {
     "live.workeraus.erklaerung": "Solange der Wächter läuft, überspringt die Ereignis-Analyse die Ereignisse dieser Kamera, außer Frigate nennt selbst eine Person.",
     "live.frigate.schalter": "Frigate-Event für eine erkannte Person erstellen",
     "live.frigate.erklaerung": "Erzeugt ein eigenes Event mit dem erkannten Namen. Optional.",
+
     "live.frigate.abstand_label": "Abstand je Person",
     "live.frigate.abstand_hinweis": "Leer heißt die Push-Pause.",
     # --- WS2 (Bauplan analysen/bauplan_waechterseite.md): die Einstellseite eines Waechters nach der
@@ -908,6 +967,7 @@ T = {
     "live.alter.tage.eins": "vor {n} Tag",
     "live.alter.tage.viele": "vor {n} Tagen",
     "live.einheit.s": "Sekunden",
+
     "live.abschnitt.mqtt": "Home Assistant (MQTT)",
     "live.mqtt.zweck": "Für Automationen im Haus. Geht vor allen anderen Wegen raus, immer englisch, ohne Push-Pause.",
     "live.mqtt.topic": "Topic",
@@ -928,7 +988,10 @@ T = {
     "live.push.nur_telegram": "nur Telegram",
     "live.push.videolaenge": "Videolänge",
     "live.push.neben": "Auch unbekannte Personen in Besuchen mit erkannter Person melden",
-    "live.push.neben_hinweis": "Dann wird auch eine „Unbekannte Person“-Meldung gesendet, wenn in demselben Besuch jemand erkannt wurde, ohne Bild.",
+    "live.push.neben_hinweis":
+        "Dann wird auch eine „Unbekannte Person“-Meldung gesendet, wenn in demselben Besuch jemand erkannt wurde, ohne "
+        "Bild.",
+
     "live.abschnitt.besuch": "Besuch",
     "live.besuch.zweck": "Ein Besuch beginnt mit dem ersten Gesicht und endet, wenn so lange keines mehr zu sehen war. Danach kann dieselbe Person neu erkannt werden.",
     "live.besuch.global": "Für alle Kameras gleich: {fps} Bilder je Sekunde, {stimmen} Mindeststimmen.",
@@ -1107,7 +1170,9 @@ T = {
     "erkennung.knopf_register_face": "Gesicht registrieren …",
     "erkennung.gesicht.titel": "Gesichtserkennung",
     "erkennung.gesicht.satz":
-        "Der genaueste Weg: Jeder Durchgang wird mit den Gesichtern der gelernten Personen abgeglichen. Das ist das Rückgrat — Körper und Vision hängen an seinem Durchgangsurteil, daher in dieser Version nicht abschaltbar (Körper und Vision hängen davon ab).",
+        "Der genaueste Weg: Jeder Durchgang wird mit den Gesichtern der gelernten Personen abgeglichen. Das ist das "
+        "Rückgrat — Körper und Vision hängen an seinem Durchgangsurteil, daher in dieser Version nicht abschaltbar.",
+
     "erkennung.gesicht.beweis_personen": "{n} Personen",
     "erkennung.gesicht.beweis_bilder": "{n} Referenzbilder",
     "erkennung.gesicht.knopf_verwalten": "Personen verwalten …",
@@ -1132,7 +1197,8 @@ T = {
     "erkennung.unter.immer": "Immer",
     "erkennung.unter.nur_ohne_gesicht": "Nur ohne Gesicht",
     "erkennung.unter.wenn_noetig": "Bei Bedarf",
-    "erkennung.vision.titel": "KI-Vision",    "erkennung.vision.status_paused": "Pausiert",
+    "erkennung.vision.titel": "KI-Vision",
+    "erkennung.vision.status_paused": "Geparkt",
 
     "erkennung.vision.beta": "Beta",
     "erkennung.vision.satz":
@@ -1184,7 +1250,7 @@ T = {
     "faces.qualitaet.titel": "Bildqualität",
     "faces.qualitaet.stand":
         "zuletzt geprüft {wann} &middot; {n} Fund(e)",
-    "faces.qualitaet.knopf_check": "Qualitätscheck für meine Bilder",
+    "faces.qualitaet.knopf_check": "Qualitätscheck der Bilder",
     "faces.qualitaet.popup_satz":
         "Misst jedes Referenzbild neu (inkl. Gesichtsqualität) und sucht nach "
         "schwachen Bildern, Beinahe-Dubletten und verwechselten Gesichtern. "
@@ -1193,7 +1259,7 @@ T = {
     "faces.qualitaet.label_eine": "Eine Person:",
     "faces.qualitaet.knopf_start": "Qualitätscheck starten",
     "faces.qualitaet.knopf_abbrechen": "Abbrechen",
-    "faces.qualitaet.knopf_ergebnisse": "Letzte Ergebnisse &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Vorherige Ergebnisse",
     "faces.qualitaet.satz": "Findet schwache oder verwechselte Bilder.",
     # ----------------------------------------------- routes/qualitaet ---
     "qualitaet.kopf.titel": "Qualität — Referenzen",
@@ -1308,13 +1374,13 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Aufräum-Schalter für automatisch gesammelte Unbekannte: "
         "kommt mit der Benennungs-Stufe.",
-    "lernwizard.wizard.knopf_letzte": "letzte {n}",
-    "lernwizard.wizard.knopf_alle": "ALLE erreichbaren",
+    "lernwizard.wizard.knopf_letzte": "Letzte {n}",
+    "lernwizard.wizard.knopf_alle": "Alle erreichbaren",
     "lernwizard.wizard.attr_eigen": "eigenes N",
     "lernwizard.wizard.knopf_go": "los",
     "lernwizard.wizard.scope_titel": "Umfang (Events, nicht Tage)",
     "lernwizard.wizard.scope_hinweis":
-        "ALLE geht die ganze erreichbare Historie durch (begrenzt "
+        "„Alle erreichbaren“ geht die ganze erreichbare Historie durch (begrenzt "
         "durch Frigates Aufbewahrung — die Bilanz unten zeigt, wie "
         "weit).",
     "lernwizard.wizard.auswahl_titel": "Deine Auswahl",
@@ -1670,6 +1736,7 @@ T = {
     "js.einheit.min": "{n} min",
     "js.einheit.s": "{n} Sekunden",
     "js.einheit.klammer_s": "({n} Sekunden)",
+
     "js.allg.abbrechen": "Abbrechen",
     "js.neustart.zurueck": "Dienst ist zurück, lade …",
     "js.neustart.kommt": "Dienst kommt zurück …",
@@ -1680,8 +1747,12 @@ T = {
     "js.lernlauf.tag_fehlt": "erst einen Tag wählen",
     "js.lernlauf.abbruch_frage": "Diesen Lernlauf abbrechen?",
     "js.notif.frage": "Meldeeinstellungen speichern und den Dienst neu starten?",
-    "js.frigate.ro_frage": "Schreibmodus beenden (nur lesen)? suslik schreibt erkannte Namen und Sub-Labels nicht mehr nach Frigate und lädt keine Referenzgesichter mehr hoch.",
-    "js.frigate.rw_frage": "Schreiben aktivieren? suslik schreibt erkannte Namen nach Frigate (sub_labels + Referenzabgleich).",
+    "js.frigate.ro_frage":
+        "Schreiben beenden (nur lesen)? suslik schreibt dann nichts mehr nach Frigate: keine Sub-Labels, keine "
+        "Referenz-Uploads, keine Wächter-Ereignisse.",
+    "js.frigate.rw_frage":
+        "Schreiben aktivieren? suslik schreibt erkannte Namen nach Frigate (sub_labels + Referenzabgleich).",
+
     "js.catchup.frage": "Verpasste Ereignisse ab sofort beim Start überspringen? Der Dienst startet dafür neu.",
     "catchup.knopf": 'Nachholen',
     "catchup.knopf.tooltip": 'Unverarbeitete Ereignisse warten',
@@ -1720,12 +1791,12 @@ T = {
     "js.sync.fortschritt": "{done}/{total} Gesichter ({current}) {pct}%",
     "js.sync.fertig": "fertig: {ok} ok, {gate} übersprungen — Seite lädt neu …",
     "js.sync.fehler": "Abgleich fehlgeschlagen: {grund}",
-    "js.syncauswahl.knopf": "{n} Ausgewählte nach Frigate übertragen",
+    "js.syncauswahl.knopf": "{n} an Frigate senden",
     "js.syncauswahl.nichts": "Nichts ausgewählt",
     "js.syncauswahl.nichts_klein": "nichts ausgewählt",
-    "js.syncauswahl.skip": "überspringen",
-    "js.syncauswahl.restore": "zurückholen",
-    "js.syncauswahl.wieder": "wieder anbieten",
+    "js.syncauswahl.skip": "Überspringen",
+    "js.syncauswahl.restore": "Zurückholen",
+    "js.syncauswahl.wieder": "Wieder anbieten",
     "js.syncauswahl.zurueck_laeuft": "wird zurückgeholt …",
     "js.syncauswahl.frage": "{n} Referenzbild(er) nach Frigate senden?",
     "js.syncauswahl.fehl_knopf": "Übertragung fehlgeschlagen",
@@ -2319,10 +2390,14 @@ T = {
     "vision.schalter.fehlt": "Fehlt noch:",
     # Bauplan analysen/bauplan_koerperweg_neu.md, Stufe KW6 Punkt 4: Vision geparkt (Seiten und Schalter).
     "vision.geparkt_satz":
-        "KI-Vision ist in dieser Version geparkt und kann nicht eingeschaltet werden. Sie kommt zurück, sobald sie auf den neuen Körperbildern neu aufgebaut ist.",
+        "KI-Vision ist in dieser Version geparkt und kann nicht eingeschaltet werden. Sie kommt zurück, sobald sie auf "
+        "den neuen Körperbildern neu aufgebaut ist.",
+
     "vision.schalter.fehlt_galerien": "{n} von {soll} freigegebenen Galerien — eine bauen unter 'Galerie bauen'",
     "vision.schalter.fehlt_test": "ein gruener Verbindungstest",
-    "vision.schalter.fehlt_kandidaten": "beurteilte Bilder als Kandidatenquelle — sie erscheinen, waehrend ein Durchgang laeuft; 'Diagnose-Sammlung' unter Person einschalten, wenn sie bleiben sollen",
+    "vision.schalter.fehlt_kandidaten":
+        "beurteilte Bilder als Kandidatenquelle — sie erscheinen, waehrend ein Durchgang laeuft; 'Diagnose-Sammlung' "
+        "unter Körpererkennung einschalten, wenn sie bleiben sollen",
     "vision.schalter.titel_an": "Die Vision-Erkennung ist an",
     "vision.schalter.titel_aus": "Die Vision-Erkennung ist aus",
     "vision.schalter.aus_satz":
@@ -3594,8 +3669,6 @@ Personen zwischendurch auffüllen.</p>""",
     "systemstat.block.live": "Live",
     "systemstat.nicht_verfuegbar": "nicht verfügbar",
     "systemstat.kein_prozent": "kein Prozentwert",
-    "systemstat.ja": "ja",
-    "systemstat.nein": "nein",
     "systemstat.verlauf.leer": "noch kein Verlauf",
     "systemstat.verlauf.aria": "die letzte Stunde",
     "systemstat.cpu.anzahl": "Kerne",
@@ -3643,12 +3716,13 @@ Personen zwischendurch auffüllen.</p>""",
     "systemstat.frigate.max": "langsamste letzte Minute",
     "systemstat.frigate.anfragen": "Anfragen letzte Minute",
     "systemstat.kachel.rueckstau": "Rückstau",
-    "systemstat.rueckstau.laeuft": "Rückstand vorhanden",
     "systemstat.rueckstau.stand": "Eingereiht · in der Schlange · in Arbeit",
     "systemstat.rueckstau.stand_wert": "{gesamt} · {schlange} · {arbeit}",
     "systemstat.rueckstau.fenster": "Rückschau-Fenster",
     "systemstat.rueckstau.stufe": "Rückstau {stufe}",
     "systemstat.rueckstau.stufe_wert": "{n} · ältestes {alter} s",
+    "systemstat.rueckstau.koerper_min": "{n} · ältestes {alter} min",
+    "systemstat.rueckstau.koerper_h": "{n} · ältestes {alter} h",
     "systemstat.kachel.live": "Live-Engine",
     "systemstat.live.waechter": "Wächter aktiv",
     "systemstat.live.supervisor": "Supervisor",
@@ -3704,7 +3778,12 @@ Personen zwischendurch auffüllen.</p>""",
     "anwesenheit.legende_leer": "keine oder unvollständige Laufdaten",
     "anwesenheit.legende_teil": "gelaufen, einzelne Ereignisse nicht analysiert",
     "anwesenheit.legende_jetzt": "jetzt",
-    "anwesenheit.legende_satz": "Weiß bedeutet, dass für diese Zeit Laufdaten fehlen oder unvollständig sind. Nachts sind vier Viertelstunden zu einer Zelle zusammengefasst. Eine grüne Zelle mit abgeschnittener Ecke bedeutet, dass der Dienst lief, aber einige Events nicht analysiert wurden — für Zahlen darüberfahren.",
+    "anwesenheit.legende_satz":
+        "Weiß heißt ausschließlich: der Dienst lief in dieser Zeit nicht. Nachts deckt eine Zelle vier Viertelstunden "
+        "ab. Ohne erfasste Anwesenheit ist sie weiß, sobald der Dienst in einer davon nicht lief. Eine grüne Zelle mit "
+        "abgeschnittener Ecke sagt, dass der Dienst lief, dabei aber einzelne Ereignisse nicht analysiert wurden — die "
+        "Zahlen dazu stehen beim Draufzeigen.",
+
     "anwesenheit.zaehler": "{zeilen} Marken gelesen, {kaputt} kaputte Zeilen übersprungen.",
     "anwesenheit.gekappt": "Die Tagesdatei ist größer als die Lesegrenze; nur ihr Ende wurde gelesen.",
     "anwesenheit.nie": "In dieser Sicht nicht gesehen: {namen}",

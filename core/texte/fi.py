@@ -23,11 +23,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} kuvaa",
     "gesichter.galerie.gemischt": "kirjasto vaikuttaa sekalaiselta",
     "gesichter.galerie.vorschlag": "{n} poistoehdotusta",
-    "gesichter.galerie.knopf_entfernen": "poista",
-    "gesichter.galerie.knopf_aehnliche": "etsi sopivia kasvoja",
-    "gesichter.galerie.knopf_qs": "Laatutarkistus",
-    "gesichter.galerie.knopf_loeschen": "Poista henkilö…",
-    "gesichter.galerie.knopf_umbenennen": "Nimeä henkilö uudelleen…",
+    "gesichter.galerie.knopf_entfernen": "Poista kuva",
+    "gesichter.galerie.knopf_entfernen_aria": "Poista kuva {ref} henkilöltä {person}",
+    "gesichter.galerie.knopf_aehnliche": "Etsi vastaavuudet",
+    "gesichter.galerie.knopf_qs": "Tarkista laatu",
+    "gesichter.galerie.knopf_loeschen": "Poista henkilö",
+    "gesichter.galerie.knopf_umbenennen": "Nimeä henkilö uudelleen",
     "gesichter.galerie.hinweis_leer": "ei vielä kuvia",
     "gesichter.upload.titel": "Lähetä kuva",
     "gesichter.upload.attr_person": "olemassa oleva henkilö…",
@@ -59,8 +60,9 @@ T = {
     "readme.einleitung":
         "Kirjoitin tämän, koska nämä kysymykset toistuivat jatkuvasti.",
     "readme.kontakt": "Kuulen sinusta mielelläni:",
-    "readme.titel": 'Ohjeet ja dokumentit',
-    "readme.knopf": 'Ohjeet ja dokumentaatio',
+    "readme.titel": "Ohjeet ja dokumentaatio",
+    "readme.knopf": "Ohjeet ja dokumentaatio",
+
     "readme.schliessen": "Sulje",
     "readme.zurueck": "Takaisin",
     "readme.fuss":
@@ -153,10 +155,9 @@ T = {
     "kameras.karte.rec_aus": "ei tallennusta",
     "kameras.karte.pill_aus": "pois Frigatessa",
     "kameras.karte.pill_keine_detektion_titel":
-        (
-        'Frigate ei tee henkilöiden havaitsemista tällä streamilla, joten tänne ei voi tulla henkil'
-        'ötapahtumia. Ota havaitseminen käyttöön Frigatessa tai käytä toista streamia.'
-    ),
+        "Frigate ei tee henkilöiden havaitsemista tällä streamilla, joten tänne ei voi tulla henkilötapahtumia. Ota "
+        "havaitseminen käyttöön Frigatessa tai käytä toista streamia.",
+
     "kameras.karte.pill_keine_detektion": "ei havaitsemista Frigatessa",
     "kameras.karte.prio": "prioriteetti",
     "kameras.prio.low": "matala",
@@ -202,10 +203,9 @@ T = {
     "areas.verwaltung.knopf_anlegen": "Lisää alue",
     "areas.verwaltung.titel_zuweisen": "Liitä kamerat",
     "areas.verwaltung.satz_zuweisen":
-        (
-        "Jokainen kamera on täsmälleen yhdessä alueessa; liittämättömät kamerat jäävät 'Default'-al"
-        'ueeseen. Tallennus tulee voimaan ilman uudelleenkäynnistystä.'
-    ),
+        "Jokainen kamera on täsmälleen yhdessä alueessa; liittämättömät kamerat jäävät 'Default'-alueeseen. Tallennus "
+        "tulee voimaan ilman uudelleenkäynnistystä.",
+
     "areas.verwaltung.pill_nicht_gesehen": "ei nähty",
     "areas.verwaltung.attr_nicht_gesehen":
         "liitetty aiemmin, ei juuri nyt Frigatessa",
@@ -331,7 +331,7 @@ T = {
         "Ota kaikki suositellut käyttöön ({n})",
     "aehnliche.vorschlaege.knopf_gewaehlt":
         "Ota valitut käyttöön henkilölle {person}",
-    "aehnliche.vorschlaege.knopf_neu": "hae uudelleen",
+    "aehnliche.vorschlaege.knopf_neu": "Etsi uudelleen",
     "aehnliche.vorschlaege.fuss":
         "tilanne {stand} · suositeltu = varmasti {person} + viitelaatu",
     "aehnliche.vorschlaege.hinweis_leer":
@@ -348,6 +348,7 @@ T = {
         "{wann} · {kamera} · osuma {sim} · laatu {norm}",
     "aehnliche.vorrat.auch_anker": "myös kasvoryhmässä",
     "aehnliche.vorrat.knopf_gewaehlt": "Lisää valitut henkilölle {person}",
+    "frigate.titel": "Frigate",
     "frigate.verbindung.titel": "Yhteys",
     "frigate.verbindung.satz":
         "Ohjelmani lukee tapahtumat ja snapshotit Frigatestasi sen "
@@ -368,17 +369,15 @@ T = {
     "frigate.kameras.knopf": "Hallitse kameroita",
     "frigate.sync.titel": "Täsmäytys",
     "frigate.sync.satz":
-        (
-        'Vertailee kahta kasvokirjastoa: lähetä tarkistetut kasvot Frigateen ja tuo kasvot, joita o'
-        'n vain Frigatella. Tämä on manuaalinen tarkistusvaihe; automaattinen synkronointi toimii erikseen.'
-    ),
+        "Vertailee kahta kasvokirjastoa: lähetä tarkistetut kasvot Frigateen ja tuo kasvot, joita on vain Frigatella. "
+        "Tämä on manuaalinen tarkistusvaihe; automaattinen täsmäytys uusien viitteiden jälkeen (asetus frigate_sync, "
+        "jos päällä) toimii erikseen.",
     "frigate.sync.knopf": "Käy läpi &amp; täsmäytä",
     "frigate.fr.titel": "Frigaten oma kasvontunnistus",
     "frigate.fr.satz":
-        (
-        'Frigatella on oma kasvontunnistuksensa. suslik toimii sen kanssa tai ilman. Kytkin on Frig'
-        'aten asetuksissa (luetaan tästä livenä) ja päättää, hyväksytäänkö vertailukuvien lataukset.'
-    ),
+        "Frigatella on oma kasvontunnistuksensa. suslik toimii sen kanssa tai ilman. Kytkin on Frigaten asetuksissa "
+        "(luetaan tästä livenä) ja päättää, hyväksytäänkö vertailukuvien lataukset.",
+
     "frigate.fr.beweis_unbekannt": "tila tuntematon — {detail}",
     "frigate.js.url_fehlt": "syötä Frigaten URL",
     "frigate.js.fehler": "virhe:",
@@ -444,14 +443,12 @@ T = {
     "antwort.support_token_neu":
         "uusi support-token luotu — vanha on mitätön; kopioi se nyt, se "
         "näytetään vain tämän yhden kerran",
-    "konfiguration.neustart.titel": 'Käynnistä käsittelypalvelu uudelleen',
+    "konfiguration.neustart.titel": "Käynnistä käsittelypalvelu uudelleen",
     "konfiguration.neustart.satz":
-        (
-        'Käynnistää tämän palvelun uudelleen paikallaan (kontti jatkaa käyntiä; tiedot säilyvät). K'
-        'äytä tätä, jos käsittely näyttää jumittavalta; odottavat tapahtumat jatkuvat uudelleenkäyn'
-        'nistyksen jälkeen.'
-    ),
-    "konfiguration.neustart.knopf": 'Käynnistä käsittely uudelleen',
+        "Käynnistää tämän palvelun uudelleen paikallaan (kontti jatkaa käyntiä; tiedot säilyvät). Käytä tätä, jos "
+        "käsittely näyttää jumittavalta; odottavat tapahtumat jatkuvat uudelleenkäynnistyksen jälkeen.",
+    "konfiguration.neustart.knopf": "Käynnistä käsittely uudelleen",
+
     "konfiguration.neustart.frage":
         "Käynnistetäänkö palvelu nyt uudelleen? Käsittely pysähtyy "
         "pariksi sekunniksi.",
@@ -460,20 +457,19 @@ T = {
         "uudelleen.",
     "konfiguration.support.titel": "Etätuen pääsy",
     "konfiguration.support.satz":
-        (
-        'Tukitokenilla voi ladata koko datahakemiston (config maskattu) sekä kuusi etätoimintoa: uu'
-        'delleenkäynnistys, uudelleenajaminen, hienomittaus, debug-kytkimen vaihto, tiedostotesti j'
-        'a välimuistin tyhjennys. suslik tarjoaa pelkkää HTTP-liikennettä; ilman TLS-käänteistä pro'
-        'xya token kulkee salaamattomana. Kohtele sitä kuin salasanaa.'
-    ),
+        "Tukitokenilla voi ladata koko datahakemiston (config maskattu) sekä kuusi etätoimintoa: uudelleenkäynnistys, "
+        "uudelleenajaminen, hienomittaus, debug-kytkimen vaihto, tiedostotesti ja välimuistin tyhjennys. Kasvo- ja "
+        "kehoalueet sisältävät kuvia oikeista ihmisistä. Kytkin support_zugriff on alla olevassa taulukossa, "
+        "oletuksena pois. suslik tarjoaa pelkkää HTTP-liikennettä; ilman TLS-käänteistä proxya token kulkee "
+        "salaamattomana. Kohtele sitä kuin salasanaa.",
+
     "konfiguration.support.token_gesetzt": "Support-token on asetettu.",
     "konfiguration.support.token_fehlt": "Ei vielä support-tokenia.",
     "konfiguration.support.knopf_token": "Luo uusi token",
     "konfiguration.support.einmal_hinweis":
-        (
-        'Token näytetään täsmälleen kerran luonnin jälkeen. Kopioi se nyt — sitä ei voi palauttaa; '
-        'myöhemmin näytetään vain •••.'
-    ),
+        "Token näytetään täsmälleen kerran luonnin jälkeen. Kopioi se nyt — sitä ei voi palauttaa; myöhemmin näytetään "
+        "vain •••.",
+
     "konfiguration.titel": "Lisäasetukset",
     "konfiguration.kopf.satz1":
         "Muutokset kirjataan (config_audit.jsonl); tallennuksen jälkeen "
@@ -496,16 +492,15 @@ T = {
     "konfiguration.param.support_zugriff": 'Tukipääsy',
     "konfiguration.param.clip_aufnahme_deckel_s": 'Leikkeen odotuksen yläraja (sekuntia)',
     "konfiguration.param.live_verworfen_speichern": 'Tallenna hylätyt live-kehykset',
+
     "konfiguration.frigate_auth.erkl_password":
         "tilin salasana. Se tallennetaan muiden asetustesi mukana "
         "hakemistoon /data eikä sitä näytetä enää koskaan — jätä kenttä "
         "tyhjäksi, niin se säilyy",
     "konfiguration.frigate_auth.erkl_tls":
-        (
-        'Tarkista Frigaten TLS-varmenne. Frigaten todennettu portti (8971) toimitetaan itse allekir'
-        'joitetulla varmenteella. Poista varmennus käytöstä vain kyseisellä portilla HTTPS:n yli, j'
-        'os et ole vaihtanut varmennetta.'
-    ),
+        "tarkista Frigaten TLS-varmenne. Frigaten todennettu portti (8971) tuo mukanaan itse allekirjoitetun "
+        "varmenteen, joten kytke tämä pois, jos otat siihen yhteyden https:llä etkä ole vaihtanut varmennetta",
+
     "konfiguration.frigate_auth.pw_gesetzt":
         "tallennettu — jätä tyhjäksi, niin se säilyy",
     "konfiguration.frigate_auth.pw_leer": "ei salasanaa tallennettuna",
@@ -568,9 +563,9 @@ T = {
         "katsesuunnan yläraja saavutettu ({k} säilytetty)",
     "lernanker.detail.skip_weiter": "Ohita tämä ryhmä",
     "lernanker.detail.skip_zurueck": "Ohita — takaisin ryhmiin",
-    "lernanker.detail.knopf_ja": "Kyllä, se on {name}",
-    "lernanker.detail.knopf_andere": "Joku muu &#8230;",
-    "lernanker.detail.knopf_benennen_easy": "Nimeä tämä ryhmä &#8230;",
+    "lernanker.detail.knopf_ja": "Vahvista {name}",
+    "lernanker.detail.knopf_andere": "Valitse toinen henkilö",
+    "lernanker.detail.knopf_benennen_easy": "Nimeä tämä ryhmä",
     "lernanker.detail.knopf_alle": "Valitse kaikki suositellut",
     "lernanker.detail.knopf_keine": "Poista kaikki valinnat",
     "lernanker.detail.attr_name": "henkilön nimi (uusi tai olemassa oleva)",
@@ -590,7 +585,7 @@ T = {
         "Tunnistukseen jo käyttöön otetut viitteet säilyvät. Tätä ei voi "
         "peruuttaa.",
     "lernanker.liste.knopf_alte":
-        "Poista kaikki vanhat ajot ({neuester} säilyy)",
+        "Poista vanhat ajot",
     "lernanker.liste.lauf_zeile":
         "Poista yksi ajo — poistaa kaikki sen ryhmät ja kerätyt kuvat "
         "lopullisesti (jo käyttöön otetut viitteet säilyvät):",
@@ -600,6 +595,7 @@ T = {
     "lernanker.titel": "Ankkuriryhmät",
     "lernanker.liste.leer":
         'Ei vielä klustereita. Suorita ensin oppimisajo (Valmistelu → Keräys → Ryhmittely).',
+
     "lernanker.liste.leer_link": "Avaa oppimisajon sivu",
     "lernanker.liste.kopf":
         "{n} ryhmää {ges} ankkurikelpoisesta kasvosta — {ok} siistiä, "
@@ -623,18 +619,16 @@ T = {
     "lernanker.liste.knopf_verwerfen": "Poista",
     "syncauswahl.titel": "Käy läpi &amp; täsmäytä — viitteet Frigateen",
     "syncauswahl.kopf.satz":
-        (
-        'Frigate hylkää viitteet, joista ei löydy havaittavia kasvoja. Tämä sivu tarkistaa sen etuk'
-        'äteen, listaa ehdokkaat ja lähettää vain ruksatut. Automaattinen täsmäytys käyttää samaa o'
-        'hituslistaa.'
-    ),
+        "Frigate hylkää viitteet, joista ei löydy havaittavia kasvoja. Tämä sivu tarkistaa sen etukäteen, listaa "
+        "ehdokkaat ja lähettää vain ruksatut. Automaattinen täsmäytys käyttää samaa ohituslistaa.",
+
     "syncauswahl.fehler.titel": "Ehdokkaat eivät ole käytettävissä",
     "syncauswahl.fehler.satz":
         "Ehdokaslista tarvitsee tavoitettavan Frigaten — sen "
         "kasvokirjasto on vertailun toinen puoli.",
     "syncauswahl.link_diagnose_auf": "avaa diagnoosi",
     "syncauswahl.link_diagnose": "diagnoosi",
-    "syncauswahl.link_system": "takaisin Järjestelmään",
+    "syncauswahl.link_system": "Takaisin järjestelmään",
     "syncauswahl.kachel.frigate_abgelehnt": "Frigate hylkäsi: {fehler}",
     "syncauswahl.kachel.pruefe": "tarkistetaan …",
     "syncauswahl.kachel.vorpruefung_ok": "esitarkistus ok",
@@ -643,11 +637,11 @@ T = {
     "syncauswahl.kachel.kein_gesicht": "kasvoja ei havaittavissa",
     "syncauswahl.kachel.kein_grund": "syytä ei ilmoitettu",
     "syncauswahl.kachel.senden": "lähetä",
-    "syncauswahl.kachel.knopf_skip": "ohita",
+    "syncauswahl.kachel.knopf_skip": "Ohita",
     "syncauswahl.kachel.attr_skip":
         "Älä koskaan lähetä tätä kuvaa — jää muistiin, myös automaattinen "
         "täsmäytys ohittaa sen",
-    "syncauswahl.kachel.knopf_restore": "palauta",
+    "syncauswahl.kachel.knopf_restore": "Palauta",
     "syncauswahl.kachel.attr_restore":
         "Aseta tämä kuva takaisin ehdokaslistalle",
     "syncauswahl.geloescht.satz_import":
@@ -655,7 +649,7 @@ T = {
     "syncauswahl.geloescht.satz_export":
         "lähetettiin täsmälleen tällä nimellä ja on siellä nyt poissa",
     "syncauswahl.geloescht.badge": "poistettu Frigatesta",
-    "syncauswahl.knopf_anbieten": "tarjoa uudelleen",
+    "syncauswahl.knopf_anbieten": "Tarjoa uudelleen",
     "syncauswahl.geloescht.attr_anbieten":
         "Takaisin ehdokaslistalle — seuraava täsmäytys (käsin tai "
         "automaattinen) lähettää sen uudelleen",
@@ -675,7 +669,8 @@ T = {
     "syncauswahl.fr.satz_an":
         "(luettu Frigatesta tämän sivun latautuessa) — se ottaa lähetetyt "
         "viitteet vastaan.",
-    "syncauswahl.fr.titel_aus": 'Frigaten kasvontunnistus: EI KÄYTÖSSÄ (lähetykset hylätään)',
+    "syncauswahl.fr.titel_aus": "Frigaten kasvontunnistus: EI KÄYTÖSSÄ (lähetykset hylätään)",
+
     "syncauswahl.bilanz.titel": "Yhteenveto",
     "syncauswahl.bilanz.hauptzeile":
         "viitekuvaa · {beide} jo Frigatessa · {bereit} valmiina siirtoon",
@@ -684,9 +679,9 @@ T = {
     "syncauswahl.bilanz.exportiert":
         "{n} lähetetty aiemmin (Frigate nimesi ne uudelleen)",
     "syncauswahl.bilanz.abgewaehlt": "{n} valinta poistettu",
-    "syncauswahl.bilanz.vorrat":
-        '{n} viitettä vain paikallisesti (embedding-pohjaisia, ei siirrettävissä)',
-    "syncauswahl.bilanz.nur_frigate": '{n} viitekuvaa on vain Frigatessa',
+    "syncauswahl.bilanz.vorrat": "{n} viitettä vain paikallisesti (embedding-pohjaisia, ei siirrettävissä)",
+    "syncauswahl.bilanz.nur_frigate": "{n} viitekuvaa vain Frigatessa",
+
     "syncauswahl.bilanz.je_person": "Frigatessa, henkilöä kohti:",
     "syncauswahl.bilanz.kandidaten.eins": "{n} ehdokas",
     "syncauswahl.bilanz.kandidaten.viele": "{n} ehdokasta",
@@ -711,7 +706,7 @@ T = {
     "syncauswahl.sperre.satz": "suslik ei kirjoita juuri nyt Frigateen.",
     "syncauswahl.knopf_alle": "Valitse kaikki",
     "syncauswahl.knopf_keine": "Poista kaikki valinnat",
-    "syncauswahl.knopf_transfer": "Siirrä {n} valittua Frigateen",
+    "syncauswahl.knopf_transfer": "Lähetä {n} Frigateen",
     "syncauswahl.leer.titel": "Ei mitään lähetettävää",
     "syncauswahl.leer.satz":
         "Jokainen viite on jo päätynyt Frigateen tai sen valinta on "
@@ -722,12 +717,10 @@ T = {
     "syncauswahl.gruppe.prueft": "{n} vielä tarkistuksessa",
     "syncauswahl.geloescht.zusatz": "— sinun päätöksesi",
     "syncauswahl.geloescht.satz":
-        (
-        'On vielä kirjastossasi, mutta ei enää Frigatessa sillä nimellä. suslik ei lähetä sitä kosk'
-        "aan uudelleen ilman päätöstäsi, koska poisto voi olla tarkoituksellinen. 'Tarjoa uudelleen"
-        "' ottaa lähetyksen uudelleen käyttöön, myös automaattisen täsmäytyksen; 'Kunnioita poistoa"
-        "' estää sen pysyvästi."
-    ),
+        "On vielä kirjastossasi, mutta ei enää Frigatessa sillä nimellä. suslik ei lähetä sitä koskaan uudelleen ilman "
+        "päätöstäsi, koska poisto voi olla tarkoituksellinen. 'Tarjoa uudelleen' ottaa lähetyksen uudelleen käyttöön, "
+        "myös automaattisen täsmäytyksen; 'Kunnioita poistoa' estää sen pysyvästi.",
+
     "syncauswahl.aufklapp": "— näytä",
     "syncauswahl.api.titel":
         "{n} vietiin aiemmin — Frigate pitää näitä omilla nimillään",
@@ -749,16 +742,13 @@ T = {
         "Nämä viitekuvat ovat Frigatella, susliklla ei. Tuonti kopioi ne "
         "kirjastoosi; Frigatessa ei muutu mikään.",
     "syncauswahl.import.warnung":
-        (
-        'Varoitus: tuonti voi kaksinkertaistaa kasvot, jotka sinulla jo on, koska Frigate nimeää lä'
-        'hetykset uudelleen eikä suslik pysty erottamaan niitä. Tarkista ennen tuontia.'
-    ),
-    "syncauswahl.import.knopf": 'Tuo vain Frigatessa olevat kuvat suslikiin',
+        "Varoitus: tuonti voi kaksinkertaistaa kasvot, jotka sinulla jo on, koska Frigate nimeää lähetykset uudelleen "
+        "eikä suslik pysty erottamaan niitä. Tarkista ennen tuontia.",
+    "syncauswahl.import.knopf": "Tuo vain Frigatessa olevat kuvat suslikiin",
     "syncauswahl.raus.satz":
-        (
-        'Tarkoituksella ohitettu: säilyy kirjastossasi, eikä sitä lähetetä Frigateen edes automaatt'
-        "isessa täsmäytyksessä. 'Palauta' palauttaa sen ehdokaslistalle."
-    ),
+        "Tarkoituksella ohitettu: säilyy kirjastossasi, eikä sitä lähetetä Frigateen edes automaattisessa "
+        "täsmäytyksessä. 'Palauta' palauttaa sen ehdokaslistalle.",
+
     "syncauswahl.alter.unbekannt": "ikä tuntematon",
     "syncauswahl.alter.sekunden": "{s} s sitten",
     "syncauswahl.alter.minuten": "{m} min sitten",
@@ -772,10 +762,9 @@ T = {
     "syncauswahl.ergebnis.uebersprungen": "{n} valinta poistettu (ohitettu)",
     "syncauswahl.ergebnis.dauer": "kesti {n} s",
     "live.hinweis_cpu":
-        (
-        'CPU:lla jokainen vahti on kallis: yhden framen tarkistus kestää ~1–2 s (GPU: <1 s), ja vah'
-        'dit kilpailevat CPU:sta. Aloita yhdellä.'
-    ),
+        "CPU:lla jokainen vahti on kallis: yhden framen tarkistus kestää ~1–2 s (GPU: <1 s), ja vahdit kilpailevat "
+        "CPU:sta. Aloita yhdellä.",
+
     "live.zeile.alter": "({tage} päivää vanha)",
     "live.test.zeile":
         "lähdetesti {wann}: {aufloesung} → {skala}, {bilder_s} kuvaa/s",
@@ -792,8 +781,8 @@ T = {
     "live.test.fehlgeschlagen":
         "viimeisin lähdetesti EPÄONNISTUI ({wann}): {fehler}",
     "live.messung.zeile": "kuorma mitattu {wann}: {text}",
-    "live.messung.veraltet":
-        '— VANHENTUNUT: lähde on muuttunut tämän mittauksen jälkeen; mittaa uudelleen',
+    "live.messung.veraltet": "— VANHENTUNUT: lähde on muuttunut tämän mittauksen jälkeen; mittaa uudelleen",
+
     "live.messung.fehlgeschlagen":
         "viimeisin kuormamittaus EPÄONNISTUI ({wann}): {fehler}",
     "live.zaehler.auftritte": "{n} käyntiä",
@@ -808,7 +797,8 @@ T = {
         'eivät ole aktiivisia. Käynnistä moottori ottamalla vähintään yksi vahti päälle.'
     ),
     "live.engine.cpu_mit_limit":
-        'suslikin CPU nyt: {kerne} / {limit} sallittua ydintä (koko kontti: vahdit, analyysi, palvelu)',
+        "suslikin CPU nyt: {kerne} / {limit} sallittua ydintä (koko kontti: vahdit, analyysi, palvelu)",
+
     "live.engine.cpu_ohne_limit":
         "suslikin CPU juuri nyt: {kerne} ydintä (koko kontti: vahdit, "
         "analyysi, palvelu)",
@@ -864,7 +854,7 @@ T = {
     "live.warnung.satz": "Paikassa Live {n} on tallentamattomia muutoksia.",
     "live.warnung.speichern": "Tallenna ja vaihda",
     "live.warnung.verwerfen": "Hylkää",
-    "live.warnung.bleiben": "Pysy tässä",
+    "live.warnung.bleiben": "Jatka muokkausta",
     "live.kein_platz": "Kameralla {kamera} ei ole paikkaa, ja kaikki paikat ovat varattuja. Tyhjennä ensin jokin paikka.",
     "live.abschnitt.engine": "Engine ja kuorma",
     "live.leer.titel": "Kameroita ei löytynyt.",
@@ -898,7 +888,8 @@ T = {
     "live.pause.kopf": "Ilmoitetun käynnin ensimmäisistä kasvoista alkaen on näin kauan hiljaista:",
     "live.pause.besuche": "Tänä aikana alkavat käynnit eivät saa videota eivätkä ”Tuntematon henkilö” -viestiä.",
     "live.pause.name": "Sama nimi tulee uudelleen aikaisintaan yhtä monen sekunnin jälkeen.",
-    "live.detail.scharf_hinweis": 'Home Assistant (MQTT) jättää push-tauon huomiotta.',
+    "live.detail.scharf_hinweis": "Home Assistant (MQTT) jättää push-tauon huomiotta.",
+
     "live.abschnitt.test": "Lähdetesti",
     "live.detail.gesperrt_hinweis":
         "testaaminen ja mittaaminen eivät ole käytettävissä, kun "
@@ -960,6 +951,7 @@ T = {
     "live.workeraus.erklaerung": "Kun vahti on käynnissä, tapahtuma-analyysi ohittaa tämän kameran tapahtumat, paitsi kun Frigate itse nimeää henkilön.",
     "live.frigate.schalter": 'Luo Frigate-tapahtuma tunnistetulle henkilölle',
     "live.frigate.erklaerung": 'Luo oman tapahtuman, jossa on tunnistettu nimi. Valinnainen.',
+
     "live.frigate.abstand_label": "Väli henkilöä kohden",
     "live.frigate.abstand_hinweis": "Tyhjä tarkoittaa push-taukoa.",
     # --- WS2 (Bauplan analysen/bauplan_waechterseite.md): die Einstellseite eines Waechters nach der
@@ -1000,8 +992,10 @@ T = {
     "live.push.video_hinweis": "Yksi video ilmoitettua käyntiä kohti, ensimmäisistä kasvoista alkaen.",
     "live.push.nur_telegram": "vain Telegram",
     "live.push.videolaenge": "Videon pituus",
-    "live.push.neben": 'Ilmoita tuntemattomat henkilöt myös käynneillä, joilla on tunnistettu henkilö',
-    "live.push.neben_hinweis": '”Tuntematon henkilö” -viesti lähetetään silloin myös, kun samalla käynnillä joku tunnistettiin, ilman kuvaa.',
+    "live.push.neben": "Ilmoita tuntemattomat henkilöt myös käynneillä, joilla on tunnistettu henkilö",
+    "live.push.neben_hinweis":
+        "”Tuntematon henkilö” -viesti lähetetään silloin myös, kun samalla käynnillä joku tunnistettiin, ilman kuvaa.",
+
     "live.abschnitt.besuch": "Käynti",
     "live.besuch.zweck": "Käynti alkaa ensimmäisistä kasvoista ja päättyy, kun kasvoja ei ole näkynyt näin pitkään aikaan. Sen jälkeen sama henkilö voidaan tunnistaa uudelleen.",
     "live.besuch.global": "Sama kaikille kameroille: {fps} kuvaa sekunnissa, {stimmen} vähimmäisääntä.",
@@ -1261,7 +1255,8 @@ T = {
         "ei käynnissä (Vision-tunnistus on kytketty pois)",
     "erkennung.koerper.knopf_register": "Rekisteröi keho …",
     "erkennung.koerper.melden.titel": "Ilmoittaa:",
-    "erkennung.koerper.melden.nur_anzeige": 'ei mitään (vain näyttö)',
+    "erkennung.koerper.melden.nur_anzeige": "ei mitään (vain näyttö)",
+
     "erkennung.koerper.melden.leer": "Mitään ei valittu: nimi vain näytetään.",
     "erkennung.koerper.melden.nicht_eingerichtet": "ei määritetty",
     "erkennung.koerper.melden.aria": "Henkilöntunnistuksen ilmoituskanavat",
@@ -1273,9 +1268,9 @@ T = {
     "erkennung.unter.nur_ohne_gesicht": 'Vain jos kasvoja ei ole',
     "erkennung.unter.wenn_noetig": 'Tarvittaessa',
     "erkennung.vision.titel": "Vision-tekoäly",
-    "erkennung.vision.status_paused": 'Tauolla',
+    "erkennung.vision.status_paused": "Pysäytetty",
+    "erkennung.vision.beta": "Beta",
 
-    "erkennung.vision.beta": 'Beta',
     "erkennung.vision.satz":
         "Kuvatekoäly tuomarina vaikeisiin tapauksiin. Vaatii mallin "
         "päätepisteen (paikallinen tai maksullinen) — jokainen tarkistus "
@@ -1322,7 +1317,7 @@ T = {
     "faces.qualitaet.titel": "Kuvanlaatu",
     "faces.qualitaet.stand":
         "tarkistettu viimeksi {wann} &middot; {n} löydöstä",
-    "faces.qualitaet.knopf_check": "Tarkista kuvieni laatu",
+    "faces.qualitaet.knopf_check": "Tarkista kuvan laatu",
     "faces.qualitaet.popup_satz":
         "Mittaa jokaisen viitekuvan uudelleen (kasvojen laatu mukaan "
         "lukien) ja etsii heikkoja, lähes samanlaisia ja sekaantuneita "
@@ -1332,7 +1327,7 @@ T = {
     "faces.qualitaet.label_eine": "Yksi henkilö:",
     "faces.qualitaet.knopf_start": "Käynnistä tarkistus",
     "faces.qualitaet.knopf_abbrechen": "Peruuta",
-    "faces.qualitaet.knopf_ergebnisse": "Viimeisimmät tulokset &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Aiemmat tulokset",
     "faces.qualitaet.satz": "Löytää heikot tai sekaantuneet kuvat.",
     "qualitaet.kopf.titel": "Laatu — viitekirjasto",
     "qualitaet.kopf.hinweis":
@@ -1452,13 +1447,13 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Siivouskytkin automaattisesti kerätyille tuntemattomille: tulee "
         "nimeämisvaiheen mukana.",
-    "lernwizard.wizard.knopf_letzte": "viimeiset {n}",
-    "lernwizard.wizard.knopf_alle": "KAIKKI tavoitettavat",
+    "lernwizard.wizard.knopf_letzte": "Viimeiset {n}",
+    "lernwizard.wizard.knopf_alle": "Kaikki tavoitettavat",
     "lernwizard.wizard.attr_eigen": "oma N",
     "lernwizard.wizard.knopf_go": "aja",
     "lernwizard.wizard.scope_titel": "Laajuus (tapahtumat, ei päivät)",
     "lernwizard.wizard.scope_hinweis":
-        "KAIKKI käy läpi koko tavoitettavan historian (rajana Frigaten "
+        "'Kaikki tavoitettavat' käy läpi koko tavoitettavan historian (rajana Frigaten "
         "säilytysaika — alla oleva yhteenveto näyttää, kuinka pitkälle).",
     "lernwizard.wizard.auswahl_titel": "Sinun valintasi",
     "lernwizard.wizard.auswahl_zeile":
@@ -1752,10 +1747,11 @@ T = {
     "nav.bereich.activity": "Toiminta",
     "nav.bereich.faces": "Henkilöt",
     "nav.bereich.learn": "Opetus",
-    "nav.bereich.person": 'Kehon tunnistus',
-    "nav.bereich.vision": 'Vision',
-    "nav.bereich.live": 'Live',
-    "nav.bereich.frigate": 'Frigate',
+    "nav.bereich.person": "Kehontunnistus",
+    "nav.bereich.vision": "Vision",
+    "nav.bereich.live": "Live",
+    "nav.bereich.frigate": "Frigate",
+
     "nav.bereich.configuration": "Asetukset",
     "nav.bereich.erkennungstest": "Tunnistustesti",
     "nav.bereich.system": "Järjestelmä",
@@ -1868,15 +1864,12 @@ T = {
         "Tallennetaanko ilmoitusasetukset ja käynnistetäänkö palvelu "
         "uudelleen?",
     "js.frigate.ro_frage":
-        (
-        'Lopetetaanko kirjoittaminen (vain luku)? suslik ei enää kirjoita tunnistettuja nimiä tai a'
-        'limerkintöjä Frigateen eikä lataa vertailukasvoja.'
-    ),
+        "Lopetetaanko kirjoittaminen (vain luku)? suslik ei enää kirjoita Frigateen mitään: ei alimerkintöjä, ei "
+        "vertailukasvojen latauksia eikä vahtien tapahtumia.",
     "js.frigate.rw_frage":
-        (
-        'Otetaanko kirjoittaminen käyttöön? suslik kirjoittaa tunnistetut nimet Frigateen (sub_labe'
-        'ls + vertailukasvojen synkronointi).'
-    ),
+        "Otetaanko kirjoittaminen käyttöön? suslik kirjoittaa tunnistetut nimet Frigateen (sub_labels + viitteiden "
+        "täsmäytys).",
+
     "js.catchup.frage":
         "Ohitetaanko tästä lähtien käynnistyksessä väliin jääneet "
         "tapahtumat? Palvelu käynnistyy uudelleen tämän vuoksi.",
@@ -1935,12 +1928,12 @@ T = {
     "js.sync.fertig":
         "valmis: {ok} ok, {gate} ohitettu — sivu latautuu uudelleen …",
     "js.sync.fehler": "täsmäytys epäonnistui: {grund}",
-    "js.syncauswahl.knopf": "Siirrä {n} valittua Frigateen",
+    "js.syncauswahl.knopf": "Lähetä {n} Frigateen",
     "js.syncauswahl.nichts": "Ei mitään valittuna",
     "js.syncauswahl.nichts_klein": "ei mitään valittuna",
-    "js.syncauswahl.skip": "ohita",
-    "js.syncauswahl.restore": "palauta",
-    "js.syncauswahl.wieder": "tarjoa uudelleen",
+    "js.syncauswahl.skip": "Ohita",
+    "js.syncauswahl.restore": "Palauta",
+    "js.syncauswahl.wieder": "Tarjoa uudelleen",
     "js.syncauswahl.zurueck_laeuft": "palautetaan …",
     "js.syncauswahl.frage": "Lähetetäänkö {n} viitekuvaa Frigateen?",
     "js.syncauswahl.fehl_knopf": "siirto epäonnistui",
@@ -2525,7 +2518,8 @@ T = {
         "rinnakkaiskäyttöön (Frigaten kasvontunnistus + suslik).",
     "system.write.aktuell": "Nyt:",
     "system.write.zustand_ro": "VAIN LUKU — suslik ei kirjoita Frigateen",
-    "system.write.zustand_rw": 'Tunnistettujen nimien kirjoittaminen Frigateen (sub_labels)',
+    "system.write.zustand_rw": "Tunnistettujen nimien kirjoittaminen Frigateen (sub_labels)",
+
     "system.write.zustand_rw_sync": " + viitteiden täsmäytys",
     "system.write.knopf_rw": "Ota kirjoitus käyttöön",
     "system.write.knopf_ro": "Vain luku",
@@ -2553,7 +2547,7 @@ T = {
     "vision.schalter.fehlt_kandidaten":
         "arvioidut kuvat ehdokkaiden lähteeksi — ne ilmestyvät, kun "
         "käynti on kesken; kytke 'diagnoosikeräys' päälle "
-        "Henkilö-sivulla, jos haluat niiden säilyvän",
+        "Kehontunnistus-sivulla, jos haluat niiden säilyvän",
     "vision.schalter.titel_an": "Vision-tunnistus on päällä",
     "vision.schalter.titel_aus": "Vision-tunnistus on pois",
     "vision.schalter.aus_satz":
@@ -3590,8 +3584,6 @@ T = {
     "systemstat.block.live": 'Live',
     "systemstat.nicht_verfuegbar": "ei käytettävissä",
     "systemstat.kein_prozent": "ei prosenttiarvoa",
-    "systemstat.ja": "kyllä",
-    "systemstat.nein": "ei",
     "systemstat.verlauf.leer": "ei vielä historiaa",
     "systemstat.verlauf.aria": "viimeinen tunti",
     "systemstat.cpu.anzahl": "Ydinten määrä",
@@ -3642,12 +3634,13 @@ T = {
     "systemstat.frigate.max": "hitain viime minuutilta",
     "systemstat.frigate.anfragen": "pyynnöt viime minuutilta",
     "systemstat.kachel.rueckstau": "Ruuhka",
-    "systemstat.rueckstau.laeuft": "Ruuhkaa on",
     "systemstat.rueckstau.stand": "Jonoon otettu · jonossa · työn alla",
     "systemstat.rueckstau.stand_wert": '{gesamt} · {schlange} · {arbeit}',
     "systemstat.rueckstau.fenster": "Takautuva ikkuna",
     "systemstat.rueckstau.stufe": "Ruuhka {stufe}",
     "systemstat.rueckstau.stufe_wert": "{n} · vanhin {alter} s",
+    "systemstat.rueckstau.koerper_min": "{n} · vanhin {alter} min",
+    "systemstat.rueckstau.koerper_h": "{n} · vanhin {alter} h",
     "systemstat.kachel.live": "Live-engine",
     "systemstat.live.waechter": "Vahteja aktiivisena",
     "systemstat.live.supervisor": 'Supervisor',
@@ -3724,12 +3717,11 @@ T = {
     "anwesenheit.legende_teil": "kävi, yksittäisiä tapahtumia ei analysoitu",
     "anwesenheit.legende_jetzt": "nyt",
     "anwesenheit.legende_satz":
-        (
-        'Valkoinen tarkoittaa, että ajotiedot kyseiseltä ajalta puuttuvat tai ovat puutteelliset. Y'
-        'öllä neljä varttia yhdistetään yhdeksi soluksi. Vihreä solu, jonka kulma on leikattu, tark'
-        'oittaa, että palvelu oli käynnissä, mutta osaa tapahtumista ei analysoitu — vie osoitin so'
-        'lun päälle nähdäksesi luvut.'
-    ),
+        "Valkoinen tarkoittaa vain yhtä asiaa: palvelu ei ollut sinä aikana käynnissä. Yöllä yksi solu kattaa neljä "
+        "varttia. Ilman kirjattua läsnäoloa se on valkoinen heti, kun palvelu ei ollut käynnissä jonakin niistä. "
+        "Vihreä solu, jonka kulma on leikattu, kertoo että palvelu kävi, mutta osa tapahtumista jäi analysoimatta — "
+        "luvut näkyvät, kun viet osoittimen sen päälle.",
+
     "anwesenheit.zaehler":
         "{zeilen} merkintää luettu, {kaputt} rikkinäistä riviä ohitettu.",
     "anwesenheit.gekappt":

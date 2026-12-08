@@ -17,11 +17,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} images",
     "gesichter.galerie.gemischt": "catalogue looks mixed",
     "gesichter.galerie.vorschlag": "{n} removal suggestion(s)",
-    "gesichter.galerie.knopf_entfernen": "remove",
-    "gesichter.galerie.knopf_aehnliche": "find matching faces",
-    "gesichter.galerie.knopf_qs": "Quality-check",
-    "gesichter.galerie.knopf_loeschen": "Delete person\u2026",
-    "gesichter.galerie.knopf_umbenennen": "Rename person\u2026",
+    "gesichter.galerie.knopf_entfernen": "Remove photo",
+    "gesichter.galerie.knopf_entfernen_aria": "Remove photo {ref} of {person}",
+    "gesichter.galerie.knopf_aehnliche": "Find matches",
+    "gesichter.galerie.knopf_qs": "Check quality",
+    "gesichter.galerie.knopf_loeschen": "Delete person",
+    "gesichter.galerie.knopf_umbenennen": "Rename person",
     "gesichter.galerie.hinweis_leer": "no images yet",
     "gesichter.upload.titel": "Upload photo",
     "gesichter.upload.attr_person": "existing person\u2026",
@@ -49,8 +50,9 @@ T = {
     "kameras.steckbrief.fertig": "will be re-checked on the next restart",
     "readme.einleitung": 'I wrote this because these questions kept coming up.',
     "readme.kontakt": 'I am glad to hear from you:',
-    "readme.titel": "Help & docs",
-        "readme.knopf": "Help & docs",
+    "readme.titel": 'Help & docs',
+        "readme.knopf": 'Help & docs',
+
         "readme.schliessen": 'Close',
     "readme.zurueck": 'Back',
         "readme.fuss": 'This text appears once after every restart.',
@@ -98,14 +100,30 @@ T = {
     "readme.lernen.titel": 'How do I teach it new faces?',
     "readme.lernen.text": "This is how I do it on my system:\n\nFace learning run. The first thing on a new system. Depending on the hardware the last 500 events, 1000 if there is room to spare. The program fetches the events with a person, groups them and puts the pictures together. Known ones it assigns on its own. Unknown ones it collects as a group, and I give the group a name. That gives the starting set. Only works on faces that were recognised cleanly.\n\nToday. Once the starting set is there, anything new comes in from here: click an event or a person, adopt the face.\n\nKnown. Pick a person, have it find matching faces. This is also where I rename a person when the name has a typo in it. The program carries the new name through the stored data, old events included. Logs and backups keep the old name.\n\nPerson learning run. There is one next to it, for people whose face is not readable. More on that later.\n\nQuality. I use that tab regularly. It shows how good a person's pictures really are, which ones are too weak and which ones overlap with another person. Anything too similar I take out.\n\nThe Unknown tab is left over from an earlier version. I do not use it.",
     "readme.mqtt.titel": "MQTT messages",
-    "readme.mqtt.text": "Since 0.1.1.058 every live-watcher message has the field event; automations filter on it. faces_recognized and appearance_ended are new; the old fields remain.\n\nTopic [prefix]/live/[camera], QoS 0, no retain. Missed messages are not replayed.\n\nPer appearance, in this order:\n\nface_found: first valid face. Carries score and, if available, a preliminary name in schnell_urteil (quick judgement).\n\nface_recognized: a name reached enough votes. Once per name, with stufe (level) in schnell_urteil.\n\nfaces_recognized: immediately after. faces lists all names of the appearance so far, each with name and stufe.\n\nappearance_ended: the appearance is over. reason is no_face when the \"Visit ends after\" time ran out, or stopped when the watcher or engine stops. Plus faces and duration_s from first to last face.\n\ndisturbance: disturbed watcher with state disturbed, all-clear with state recovered. At most one per watcher and 10 minutes; the latest state follows.\n\nstufe: clear = well above the threshold, narrow = just above, below = just below, none = far below or not measurable.\n\n\"Push pause\" slows Pushover and Telegram, never MQTT.",
+    "readme.mqtt.text":
+        "Since 0.1.1.058 every live-watcher message has the field event; automations filter on it. faces_recognized "
+        "and appearance_ended are new; the old fields remain.\n\nTopic [prefix]/live/[camera], QoS 0, no retain. "
+        "Missed messages are not replayed.\n\nPer appearance, in this order:\n\nface_found: first valid face. Carries "
+        "score and, if available, a preliminary name in schnell_urteil (quick judgement).\n\nface_recognized: a name "
+        "reached enough votes. Once per name, with stufe (level) in schnell_urteil.\n\nfaces_recognized: immediately "
+        "after. faces lists all names of the appearance so far, each with name and stufe.\n\nappearance_ended: the "
+        'appearance is over. reason is no_face when the "Visit ends after" time ran out, or stopped when the watcher '
+        "or engine stops. Plus faces and duration_s from first to last face.\n\ndisturbance: disturbed watcher with "
+        "state disturbed, all-clear with state recovered. At most one per watcher and 10 minutes; the latest state "
+        "follows.\n\nstufe: clear = well above the threshold, narrow = just above, below = just below, none = far "
+        'below or not measurable.\n\n"Push pause" slows Pushover and Telegram, never MQTT.',
+
     "readme.persoenlich.titel": 'Personal',
     "readme.persoenlich.text": 'This is purely a hobby. As a senior IT architect, I enjoy building something with AI. It is built entirely with Claude Code, mostly on Fable 5, with Opus 5 for the agents.\n\nWhat I would like is feedback, and it makes me happy when someone puts the system to use. That is my reward.',
     "kameras.titel": "Cameras",
     # routes/kameras.py Einleitung (t_html, Bauplan Kamerawahl KA2): aus = ganz aus,
     # die Ausnahme fuer Frigate-Namen gilt nur beim Zonenfilter.
     "kameras.sub":
-        "The checkbox on this page decides whether suslik uses a camera: untick it and suslik stops fetching and checking that camera's events, including names Frigate has already given. A camera <b>disabled</b> in Frigate sends no events. <b>Zones</b> filter events only. <a href=\"/kameras?refresh=1\">Refresh</a>.",
+        "Read live from your Frigate config. The checkbox decides whether suslik uses a camera: untick it and suslik "
+        "fetches and checks none of its events, not even names Frigate gave. A camera <b>disabled</b> in Frigate sends "
+        "no events. Tick <b>zones</b> to check only events that entered them; an event Frigate already named is still "
+        'checked. <a href="/kameras?refresh=1">Refresh</a>.',
+
     "kameras.banner.config_fehler":
         "Could not read the Frigate config: {fehler}",
     "kameras.karte.verwenden": "use this camera",
@@ -115,11 +133,10 @@ T = {
     "kameras.karte.rec_an": "rec \u2713",
     "kameras.karte.rec_aus": "no rec",
     "kameras.karte.pill_aus": "off in Frigate",
-    # Byte-Treue: das HTML-Entity &mdash; stammt aus dem Original-Attribut
-    # (title=...) und bleibt Stufe 0 exakt erhalten; huebscher machen ist
-    # eine spaetere bewusste Aenderung, nie Teil des Einzugs.
     "kameras.karte.pill_keine_detektion_titel":
-        "Frigate has no person detection on this stream, so no person events can arrive here. Enable detection in Frigate or use another stream.",
+        "Frigate has no person detection on this stream, so no person events can arrive here. Enable detection in "
+        "Frigate or use another stream.",
+
     "kameras.karte.pill_keine_detektion": "no detection in Frigate",
     "kameras.karte.prio": "priority",
     "kameras.prio.low": "Low",
@@ -305,7 +322,7 @@ T = {
         "threshold or the crop is smaller / less sharp — a look decides.",
     "aehnliche.vorschlaege.knopf_alle": "Apply all recommended ({n})",
     "aehnliche.vorschlaege.knopf_gewaehlt": "Apply selected to {person}",
-    "aehnliche.vorschlaege.knopf_neu": "search again",
+    "aehnliche.vorschlaege.knopf_neu": "Search again",
     "aehnliche.vorschlaege.fuss":
         "as of {stand} · recommended = confidently {person} + reference "
         "quality",
@@ -331,6 +348,7 @@ T = {
     # tragen \\u-Escape-Folgen im JS-Quelltext und warten auf den
     # window.T-Weg (Stufe 1). HTML-Entities (&mdash; &rsquo; &amp;) in
     # Werten sind Byte-Treue zum Original.
+    "frigate.titel": "Frigate",
     "frigate.verbindung.titel": "Connection",
     "frigate.verbindung.satz":
         "My program reads events and snapshots from your Frigate over its "
@@ -351,11 +369,15 @@ T = {
     "frigate.kameras.knopf": "Manage cameras",
     "frigate.sync.titel": "Sync",
     "frigate.sync.satz":
-        "Compares the two face libraries: send reviewed faces to Frigate and import faces only Frigate has. This is the manual review step; auto-sync runs separately.",
+        "Compares the two face libraries: send reviewed faces to Frigate and import faces only Frigate has. This is "
+        "the manual review step; the automatic export after new references (setting frigate_sync, if on) runs "
+        "separately.",
     "frigate.sync.knopf": "Review &amp; sync",
     "frigate.fr.titel": "Frigate&rsquo;s own face recognition",
     "frigate.fr.satz":
-        "Frigate has its own face recognition. suslik works with or without it. The toggle is in Frigate's config (read live here) and decides whether reference uploads are accepted.",
+        "Frigate has its own face recognition. suslik works with or without it. The toggle is in Frigate's config "
+        "(read live here) and decides whether reference uploads are accepted.",
+
     "frigate.fr.beweis_unbekannt": "state unknown — {detail}",
     "frigate.js.url_fehlt": "enter the Frigate URL",
     "frigate.js.fehler": "error:",
@@ -426,23 +448,35 @@ T = {
     "konfiguration.kette.zeile_kosten": "cost: {kosten}",
     "konfiguration.kette.titel": "Recognition chain",
     "konfiguration.kette.satz":
-        "Condition \"nur_wenn_gesicht_leer\": the step runs only when the face path could not confirm everyone across the whole pass, never a single event.",
+        'Which recognizers run. Condition "nur_wenn_gesicht_leer": the step runs only when the face path could not '
+        "confirm everyone across the whole pass, never a single event. The chain always starts with the face path.",
+
     "konfiguration.knopf_speichern": "Save + restart",
     "konfiguration.kette_blatt.hinweis":
         "Changes are audited (config_audit.jsonl); after saving, the "
         "service restarts cleanly.",
     "antwort.support_token_neu": "new support token created — the old one is invalid; copy it now, it is shown only this once",
     "konfiguration.neustart.titel": "Restart processing service",
-    "konfiguration.neustart.satz": "Restarts this service in place (the container keeps running; data stays). Use it if processing seems stuck; pending events resume after the restart.",
+    "konfiguration.neustart.satz":
+        "Restarts this service in place (the container keeps running; data stays). Use it if processing seems stuck; "
+        "pending events resume after the restart.",
+
     "konfiguration.neustart.knopf": "Restart processing",
     "konfiguration.neustart.frage": "Restart the service now? Processing pauses for a few seconds.",
     "antwort.neustart": "Restarting — this page answers again in a few seconds.",
     "konfiguration.support.titel": "Remote support access",
-    "konfiguration.support.satz": "The support token can download the whole data folder (config masked) plus six remote actions: restart, replay, fine measurement, debug toggle, file probe, and cache clear. suslik serves plain HTTP; without a TLS reverse proxy the token travels unencrypted. Treat it like a password.",
+    "konfiguration.support.satz":
+        "The support token can download the whole data folder (config masked): logs, faces, body pictures of real "
+        "people and more. It also allows six remote actions: restart, replay, fine measurement, debug toggle, file "
+        "probe and cache clear. The on/off switch support_zugriff is in the table below, default off. suslik serves "
+        "plain HTTP; without a TLS reverse proxy the token travels unencrypted. Treat it like a password.",
     "konfiguration.support.token_gesetzt": "A support token is set.",
     "konfiguration.support.token_fehlt": "No support token yet.",
     "konfiguration.support.knopf_token": "Create new token",
-    "konfiguration.support.einmal_hinweis": "The token is shown exactly once after creation. Copy it now — it cannot be recovered; later only ••• is shown.",
+    "konfiguration.support.einmal_hinweis":
+        "The token is shown exactly once after creation. Copy it now — it cannot be recovered; later only ••• is "
+        "shown.",
+
     "konfiguration.titel": "Advanced settings",
     "konfiguration.kopf.satz1":
         "Changes are audited (config_audit.jsonl); after saving, the "
@@ -464,11 +498,14 @@ T = {
     "konfiguration.param.clip_aufnahme_deckel_s": "Clip wait ceiling (seconds)",
     "konfiguration.param.live_verworfen_speichern": "Store rejected live frames",
 
+
     "konfiguration.frigate_auth.erkl_password":
         "password for that account. It is stored with your other settings under "
         "/data and never shown again \u2014 leave the field blank to keep it",
     "konfiguration.frigate_auth.erkl_tls":
-        "Verify Frigate's TLS certificate. Frigate's authenticated port (8971) ships with a self-signed certificate. Disable verification only for that port over HTTPS if you have not replaced the certificate.",
+        "Verify Frigate's TLS certificate. Frigate's authenticated port (8971) ships with a self-signed certificate; "
+        "turn this off if you connect over HTTPS and have not replaced it.",
+
     "konfiguration.frigate_auth.pw_gesetzt": "stored \u2014 leave blank to keep it",
     "konfiguration.frigate_auth.pw_leer": "no password stored",
     "konfiguration.abschnitt_alle": "All parameters",
@@ -546,9 +583,9 @@ T = {
     "lernanker.grund.bin_limit": "bin limit reached ({k} kept)",
     "lernanker.detail.skip_weiter": "Skip this group",
     "lernanker.detail.skip_zurueck": "Skip — back to the groups",
-    "lernanker.detail.knopf_ja": "Yes, it&rsquo;s {name}",
-    "lernanker.detail.knopf_andere": "Someone else &#8230;",
-    "lernanker.detail.knopf_benennen_easy": "Name this group &#8230;",
+    "lernanker.detail.knopf_ja": "Confirm {name}",
+    "lernanker.detail.knopf_andere": "Choose another person",
+    "lernanker.detail.knopf_benennen_easy": "Name this group",
     "lernanker.detail.knopf_alle": "Select all recommended",
     "lernanker.detail.knopf_keine": "Deselect all",
     "lernanker.detail.attr_name": "person name (new or existing)",
@@ -567,7 +604,7 @@ T = {
         "harvested images? Only the newest run {neuester} is kept. "
         "References already adopted into recognition stay. This cannot "
         "be undone.",
-    "lernanker.liste.knopf_alte": "Delete all old runs (keep {neuester})",
+    "lernanker.liste.knopf_alte": "Delete old runs",
     "lernanker.liste.lauf_zeile":
         "Delete a run — permanently removes all its clusters and "
         "harvested images (references you already adopted stay):",
@@ -576,6 +613,7 @@ T = {
     "lernanker.titel": "Anchor clusters",
     "lernanker.liste.leer":
         "No clusters yet. Run a learning pass first (Prepare → Harvest → Group).",
+
     "lernanker.liste.leer_link": "Open the learning run page",
     "lernanker.liste.kopf":
         "{n} clusters from {ges} anchor-ready faces — {ok} clean, {rest} "
@@ -603,14 +641,16 @@ T = {
     # der <b>-Zahl (Split an der Markup-Grenze — neue Gattung §8).
     "syncauswahl.titel": "Review &amp; sync — references to Frigate",
     "syncauswahl.kopf.satz":
-        "Frigate rejects references without a detectable face. This page pre-checks that, lists candidates, and sends only ticked ones. Auto-sync uses the same skip list.",
+        "Frigate rejects references without a detectable face. This page pre-checks that, lists candidates, and sends "
+        "only ticked ones. Auto-sync uses the same skip list.",
+
     "syncauswahl.fehler.titel": "Candidates not available",
     "syncauswahl.fehler.satz":
         "The candidate list needs a reachable Frigate — its face library "
         "is one half of the comparison.",
     "syncauswahl.link_diagnose_auf": "open the diagnosis",
     "syncauswahl.link_diagnose": "diagnosis",
-    "syncauswahl.link_system": "back to System",
+    "syncauswahl.link_system": "Back to System",
     "syncauswahl.kachel.frigate_abgelehnt": "Frigate rejected: {fehler}",
     "syncauswahl.kachel.pruefe": "checking …",
     "syncauswahl.kachel.vorpruefung_ok": "pre-check ok",
@@ -619,11 +659,11 @@ T = {
     "syncauswahl.kachel.kein_gesicht": "no face detectable",
     "syncauswahl.kachel.kein_grund": "no reason given",
     "syncauswahl.kachel.senden": "send",
-    "syncauswahl.kachel.knopf_skip": "skip",
+    "syncauswahl.kachel.knopf_skip": "Skip",
     "syncauswahl.kachel.attr_skip":
         "Never send this image — remembered, the automatic sync skips "
         "it too",
-    "syncauswahl.kachel.knopf_restore": "restore",
+    "syncauswahl.kachel.knopf_restore": "Restore",
     "syncauswahl.kachel.attr_restore":
         "Put this image back on the candidate list",
     "syncauswahl.geloescht.satz_import":
@@ -631,7 +671,7 @@ T = {
     "syncauswahl.geloescht.satz_export":
         "was sent under this exact name and is gone there now",
     "syncauswahl.geloescht.badge": "deleted in Frigate",
-    "syncauswahl.knopf_anbieten": "offer again",
+    "syncauswahl.knopf_anbieten": "Offer again",
     "syncauswahl.geloescht.attr_anbieten":
         "Put it back on the candidate list — the next sync (manual or "
         "automatic) sends it again",
@@ -661,7 +701,8 @@ T = {
         "{n} sent earlier (Frigate renamed them)",
     "syncauswahl.bilanz.abgewaehlt": "{n} deselected",
     "syncauswahl.bilanz.vorrat": "{n} reference(s) local only (embedding-based, cannot transfer)",
-    "syncauswahl.bilanz.nur_frigate": "{n} reference image(s) exist only in Frigate",
+    "syncauswahl.bilanz.nur_frigate": "{n} reference image(s) only in Frigate",
+
     "syncauswahl.bilanz.je_person": "In Frigate, per person:",
     # echter Plural schon im Original — t_n loest .eins/.viele auf.
     "syncauswahl.bilanz.kandidaten.eins": "{n} candidate",
@@ -688,7 +729,7 @@ T = {
         "suslik does not write to Frigate right now.",
     "syncauswahl.knopf_alle": "Select all",
     "syncauswahl.knopf_keine": "Deselect all",
-    "syncauswahl.knopf_transfer": "Transfer {n} selected to Frigate",
+    "syncauswahl.knopf_transfer": "Send {n} to Frigate",
     "syncauswahl.leer.titel": "Nothing to send",
     "syncauswahl.leer.satz":
         "Every reference either already reached Frigate or is deselected.",
@@ -698,7 +739,10 @@ T = {
     "syncauswahl.gruppe.prueft": "{n} still checking",
     "syncauswahl.geloescht.zusatz": "— your decision",
     "syncauswahl.geloescht.satz":
-        "Still in your library, but gone from Frigate under that name. suslik never re-sends without your choice because deletion may be intentional. 'Offer again' re-enables sending, including auto-sync; 'Respect deletion' blocks it permanently.",
+        "Still in your library, but gone from Frigate under that name. suslik never re-sends without your choice "
+        "because deletion may be intentional. 'Offer again' re-enables sending, including auto-sync; 'respect the "
+        "deletion' blocks it permanently.",
+
     "syncauswahl.aufklapp": "— show",
     "syncauswahl.api.titel":
         "{n} exported earlier — Frigate keeps these under its own names",
@@ -719,10 +763,13 @@ T = {
         "Frigate has these reference images, suslik does not. Importing "
         "copies them into your library; nothing in Frigate changes.",
     "syncauswahl.import.warnung":
-        "Warning: importing can duplicate faces you already have, because Frigate renames uploads and suslik cannot tell them apart. Review before importing.",
+        "Warning: importing can duplicate faces you already have, because Frigate renames uploads and suslik cannot "
+        "tell them apart. Review before importing.",
     "syncauswahl.import.knopf": "Import Frigate-only images into suslik",
     "syncauswahl.raus.satz":
-        "Intentionally skipped: stays in your library and is never sent to Frigate, even by auto-sync. 'Restore' returns it to the candidate list.",
+        "Intentionally skipped: stays in your library and is never sent to Frigate, even by auto-sync. 'Restore' "
+        "returns it to the candidate list.",
+
     "syncauswahl.alter.unbekannt": "age unknown",
     "syncauswahl.alter.sekunden": "{s} s ago",
     "syncauswahl.alter.minuten": "{m} min ago",
@@ -748,7 +795,9 @@ T = {
     # live_seite) gibt es keine Kachel-Uebersicht, keine Gruppen und keinen
     # Erklaer-Kasten mehr; deren Schluessel sind entfallen.
     "live.hinweis_cpu":
-        "On CPU, each watcher is costly: a frame check takes ~1–2 s (GPU: <1 s), and watchers compete for CPU. Start with one.",
+        "On CPU, each watcher is costly: a frame check takes ~1–2 s (GPU: <1 s), and watchers compete for CPU. Start "
+        "with one.",
+
     "live.zeile.alter": "({tage} day(s) old)",
     "live.test.zeile":
         "source test {wann}: {aufloesung} → {skala}, {bilder_s} frames/s",
@@ -763,8 +812,8 @@ T = {
     "live.test.fehlgeschlagen":
         "last source test FAILED ({wann}): {fehler}",
     "live.messung.zeile": "load measured on {wann}: {text}",
-    "live.messung.veraltet":
-        "— STALE: source changed since this measurement; re-measure",
+    "live.messung.veraltet": "— STALE: source changed since this measurement; re-measure",
+
     "live.messung.fehlgeschlagen":
         "last load measurement FAILED ({wann}): {fehler}",
     "live.zaehler.auftritte": "{n} visits",
@@ -805,8 +854,8 @@ T = {
         "configured here, but this camera is not in Frigate right now",
     "live.kachel.pill_fremd": "not in Frigate",
     "live.knopf_test": "Run source test",
-    "live.knopf_enable": "Enable",
-    "live.knopf_disable": "Disable",
+    "live.knopf_enable": "Enable watcher",
+    "live.knopf_disable": "Disable watcher",
     "live.banner.kameraliste":
         "Could not read the Frigate camera list: {fehler}",
     "live.sperre.cpu_titel": "CPU mode",
@@ -833,7 +882,7 @@ T = {
     "live.warnung.satz": "Live {n} has unsaved changes.",
     "live.warnung.speichern": "Save and switch",
     "live.warnung.verwerfen": "Discard",
-    "live.warnung.bleiben": "Stay here",
+    "live.warnung.bleiben": "Keep editing",
     "live.kein_platz": "{kamera} has no slot, and every slot is taken. Clear a slot first.",
     "live.abschnitt.engine": "Engine and load",
     "live.leer.titel": "No cameras found.",
@@ -920,6 +969,7 @@ T = {
     "live.workeraus.erklaerung": "While the watcher runs, the event analysis skips this camera's events, except when Frigate itself names a person.",
     "live.frigate.schalter": "Create a Frigate event for a recognized person",
     "live.frigate.erklaerung": "Creates its own event carrying the recognized name. Optional.",
+
     "live.frigate.abstand_label": "Gap per person",
     "live.frigate.abstand_hinweis": "Empty means the push pause.",
     # --- WS2 (Bauplan analysen/bauplan_waechterseite.md): die Einstellseite eines Waechters nach der
@@ -941,6 +991,7 @@ T = {
     "live.alter.tage.eins": "{n} day ago",
     "live.alter.tage.viele": "{n} days ago",
     "live.einheit.s": "seconds",
+
     "live.abschnitt.mqtt": "Home Assistant (MQTT)",
     "live.mqtt.zweck": "For home automations. Goes out before all other channels, always in English, with no push pause.",
     "live.mqtt.topic": "Topic",
@@ -961,7 +1012,10 @@ T = {
     "live.push.nur_telegram": "Telegram only",
     "live.push.videolaenge": "Video length",
     "live.push.neben": "Also report unknown people in visits with a recognized person",
-    "live.push.neben_hinweis": "An \"Unknown person\" message is then also sent when someone was recognized in the same visit, without a picture.",
+    "live.push.neben_hinweis":
+        'An "Unknown person" message is then also sent when someone was recognized in the same visit, without a '
+        "picture.",
+
     "live.abschnitt.besuch": "Visit",
     "live.besuch.zweck": "A visit begins with the first face and ends when none has been seen for this long. After that, the same person can be recognized again.",
     "live.besuch.global": "Same for all cameras: {fps} frames per second, {stimmen} minimum votes.",
@@ -1149,7 +1203,9 @@ T = {
     "erkennung.knopf_register_face": "Register face …",
     "erkennung.gesicht.titel": "Face recognition",
     "erkennung.gesicht.satz":
-        "The most precise way: every pass is checked against the faces of the people you taught the system. It is the backbone — body and vision hang off its walk-through verdict, so it cannot be disabled in this version (body and vision depend on it).",
+        "The most precise way: every pass is checked against the faces of the people you taught the system. It is the "
+        "backbone — body and vision hang off its walk-through verdict, so it cannot be disabled in this version.",
+
     "erkennung.gesicht.beweis_personen": "{n} people",
     "erkennung.gesicht.beweis_bilder": "{n} reference images",
     "erkennung.gesicht.knopf_verwalten": "Manage people …",
@@ -1177,7 +1233,8 @@ T = {
     "erkennung.unter.immer": "Always",
     "erkennung.unter.nur_ohne_gesicht": "Only if no face",
     "erkennung.unter.wenn_noetig": "If needed",
-    "erkennung.vision.titel": "AI vision",    "erkennung.vision.status_paused": "Paused",
+    "erkennung.vision.titel": "AI vision",
+    "erkennung.vision.status_paused": "Parked",
 
     "erkennung.vision.beta": "Beta",
     "erkennung.vision.satz":
@@ -1234,7 +1291,7 @@ T = {
     "faces.qualitaet.stand": "last checked {wann} &middot; {n} finding(s)",
     # EIN Schluessel fuer Popup-Titel UND grossen Knopf (wortgleich im
     # Original — bewusste Wiederverwendung, kein Duplikat).
-    "faces.qualitaet.knopf_check": "Quality-check my pictures",
+    "faces.qualitaet.knopf_check": "Check photo quality",
     "faces.qualitaet.popup_satz":
         "Re-measures every reference picture (incl. its face quality) and "
         "looks for weak ones, near-duplicates and mixed-up faces. Takes a few "
@@ -1243,7 +1300,7 @@ T = {
     "faces.qualitaet.label_eine": "One person:",
     "faces.qualitaet.knopf_start": "Start check",
     "faces.qualitaet.knopf_abbrechen": "Cancel",
-    "faces.qualitaet.knopf_ergebnisse": "Last results &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Previous results",
     "faces.qualitaet.satz": "Finds weak or mixed-up pictures.",
     # ----------------------------------------------- routes/qualitaet ---
     # NICHT eingezogen (bewusst, Stufe-0-Grenzen): der Luecken-Block
@@ -1382,13 +1439,13 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Clean-up switch for auto-collected unknowns: arrives with the "
         "naming stage.",
-    "lernwizard.wizard.knopf_letzte": "last {n}",
-    "lernwizard.wizard.knopf_alle": "ALL reachable",
+    "lernwizard.wizard.knopf_letzte": "Last {n}",
+    "lernwizard.wizard.knopf_alle": "All reachable",
     "lernwizard.wizard.attr_eigen": "own N",
     "lernwizard.wizard.knopf_go": "go",
     "lernwizard.wizard.scope_titel": "Scope (events, not days)",
     "lernwizard.wizard.scope_hinweis":
-        "ALL walks the whole reachable history (bounded by Frigate's "
+        "'All reachable' walks the whole reachable history (bounded by Frigate's "
         "retention — the balance below shows how far).",
     "lernwizard.wizard.auswahl_titel": "Your selection",
     # {wann}/{clips} kommen vorformatiert aus der Route (§8.8/§8.9).
@@ -1744,6 +1801,7 @@ T = {
     "js.einheit.min": "{n} min",
     "js.einheit.s": "{n} seconds",
     "js.einheit.klammer_s": "({n} seconds)",
+
     "js.allg.abbrechen": "Cancel",
     "js.neustart.zurueck": "Service is back, loading …",
     "js.neustart.kommt": "Service coming back …",
@@ -1754,8 +1812,12 @@ T = {
     "js.lernlauf.tag_fehlt": "pick a day first",
     "js.lernlauf.abbruch_frage": "Abort this learning run?",
     "js.notif.frage": "Save notification settings and restart the service?",
-    "js.frigate.ro_frage": "Stop writing (read-only)? suslik will no longer write recognized names or sub-labels to Frigate, or upload reference faces.",
-    "js.frigate.rw_frage": "Enable writing? suslik will write recognized names to Frigate (sub_labels + reference sync).",
+    "js.frigate.ro_frage":
+        "Stop writing (read-only)? suslik will no longer write anything to Frigate: no sub-labels, no reference "
+        "uploads, no watcher events.",
+    "js.frigate.rw_frage":
+        "Enable writing? suslik will write recognized names to Frigate (sub_labels + reference sync).",
+
     "js.catchup.frage": "Skip catching up on missed events at startup from now on? The service restarts to apply this.",
     "catchup.knopf": 'Catch up',
     "catchup.knopf.tooltip": 'Unprocessed events are waiting',
@@ -1803,12 +1865,12 @@ T = {
     "js.sync.fortschritt": "{done}/{total} faces ({current}) {pct}%",
     "js.sync.fertig": "done: {ok} ok, {gate} skipped — reloading …",
     "js.sync.fehler": "sync failed: {grund}",
-    "js.syncauswahl.knopf": "Transfer {n} selected to Frigate",
+    "js.syncauswahl.knopf": "Send {n} to Frigate",
     "js.syncauswahl.nichts": "Nothing selected",
     "js.syncauswahl.nichts_klein": "nothing selected",
-    "js.syncauswahl.skip": "skip",
-    "js.syncauswahl.restore": "restore",
-    "js.syncauswahl.wieder": "offer again",
+    "js.syncauswahl.skip": "Skip",
+    "js.syncauswahl.restore": "Restore",
+    "js.syncauswahl.wieder": "Offer again",
     "js.syncauswahl.zurueck_laeuft": "putting it back …",
     "js.syncauswahl.frage": "Send {n} reference image(s) to Frigate?",
     "js.syncauswahl.fehl_knopf": "transfer failed",
@@ -2398,7 +2460,9 @@ T = {
         "AI vision is parked in this version and cannot be turned on. It returns once rebuilt on the new body images.",
     "vision.schalter.fehlt_galerien": "{n} of {soll} approved galleries — build one under 'Build a gallery'",
     "vision.schalter.fehlt_test": "a green connection test",
-    "vision.schalter.fehlt_kandidaten": "judged images to pick a candidate from — they appear while a pass is running; turn on 'diagnostic collection' under Person if you want them to stay",
+    "vision.schalter.fehlt_kandidaten":
+        "judged images to pick a candidate from — they appear while a pass is running; turn on 'diagnostic "
+        "collection' under Body recognition if you want them to stay",
     "vision.schalter.titel_an": "Vision detect is on",
     "vision.schalter.titel_aus": "Vision detect is off",
     "vision.schalter.aus_satz":
@@ -3629,8 +3693,6 @@ between.</p>""",
     "systemstat.block.live": "Live",
     "systemstat.nicht_verfuegbar": "not available",
     "systemstat.kein_prozent": "no percentage",
-    "systemstat.ja": "yes",
-    "systemstat.nein": "no",
     "systemstat.verlauf.leer": "no history yet",
     "systemstat.verlauf.aria": "the last hour",
     "systemstat.cpu.anzahl": "Cores",
@@ -3678,12 +3740,13 @@ between.</p>""",
     "systemstat.frigate.max": "slowest last minute",
     "systemstat.frigate.anfragen": "requests last minute",
     "systemstat.kachel.rueckstau": "Backlog",
-    "systemstat.rueckstau.laeuft": "Backlog present",
     "systemstat.rueckstau.stand": "Queued · waiting · running",
     "systemstat.rueckstau.stand_wert": "{gesamt} · {schlange} · {arbeit}",
     "systemstat.rueckstau.fenster": "Look-back window",
     "systemstat.rueckstau.stufe": "Backlog {stufe}",
     "systemstat.rueckstau.stufe_wert": "{n} · oldest {alter} s",
+    "systemstat.rueckstau.koerper_min": "{n} · oldest {alter} min",
+    "systemstat.rueckstau.koerper_h": "{n} · oldest {alter} h",
     "systemstat.kachel.live": "Live engine",
     "systemstat.live.waechter": "Watchers active",
     "systemstat.live.supervisor": "Supervisor",
@@ -3739,7 +3802,12 @@ between.</p>""",
     "anwesenheit.legende_leer": "no or incomplete run data",
     "anwesenheit.legende_teil": "running, some events not analysed",
     "anwesenheit.legende_jetzt": "now",
-    "anwesenheit.legende_satz": "White means run data for that time is missing or incomplete. At night four quarter-hours are combined into one cell. A green cell with a clipped corner means the service was running but some events were not analysed — hover for the numbers.",
+    "anwesenheit.legende_satz":
+        "White means one thing only: the service was not running at that time. At night one cell covers four "
+        "quarter-hours. Without a recorded presence it is white as soon as the service was not running in one of them. "
+        "A green cell with a clipped corner means the service was running but some events were not analysed — hover "
+        "for the numbers.",
+
     "anwesenheit.zaehler": "{zeilen} marks read, {kaputt} broken lines skipped.",
     "anwesenheit.gekappt": "The day file is larger than the reading limit; only its end was read.",
     "anwesenheit.nie": "Not seen in this view: {namen}",

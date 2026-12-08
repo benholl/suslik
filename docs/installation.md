@@ -17,9 +17,9 @@ hardware:
 > each other. This is the same approach Frigate takes (`stable` vs `stable-tensorrt`). See
 > [architecture.md](architecture.md).
 
-Every variant still contains the CPU provider, so it will fall back to CPU (with an honest
-warning in the startup log) if the accelerator isn't available. Match the image to your hardware
-for real performance.
+If the accelerator is not available, the rocm image runs on the CPU, so do the gpu and gpu-legacy
+images with their default backend `auto`, and the cuda image cannot analyse at all. Either way, every page shows a red notice, with the cause and the
+fix on the System page. Match the image to your hardware.
 
 ## Prerequisites
 
@@ -28,8 +28,9 @@ for real performance.
   clips). You configure the Frigate URL later in the setup wizard — nothing is hardcoded. The
   simplest setup is to run suslik **right alongside Frigate on the same host** — a second Docker
   container (or the same compose stack) — then it reaches Frigate's internal **port 5000** out of
-  the box. suslik uses that unauthenticated port 5000; it has **no support for Frigate's
-  authenticated port 8971** (JWT/login) yet. Reading from Frigate is all suslik needs to
+  the box. Frigate's authenticated port 8971 works too: enter Frigate's user and password on
+  the **Advanced** page (`frigate_user`, `frigate_password`); `frigate_tls_verify` can be
+  switched off for Frigate's self-signed certificate. Reading from Frigate is all suslik needs to
   work. Only if you want to write reference faces *back* into Frigate (the optional
   **Reference sync** page) two more things must be true: write-back has to be enabled in
   suslik (read-only is the default), and Frigate's own face recognition has to be turned
@@ -82,11 +83,11 @@ docker pull ghcr.io/bennobaer-dev/suslik:latest-gpu-legacy  # Intel Gen8/9/11 (t
 docker pull ghcr.io/bennobaer-dev/suslik:latest-rocm        # AMD (testing)
 
 # the same release, pinned so it never moves under you:
-docker pull ghcr.io/bennobaer-dev/suslik:0.1.1.115-gpu
-docker pull ghcr.io/bennobaer-dev/suslik:0.1.1.115-cuda
-docker pull ghcr.io/bennobaer-dev/suslik:0.1.1.115-cpu
-docker pull ghcr.io/bennobaer-dev/suslik:0.1.1.115-gpu-legacy
-docker pull ghcr.io/bennobaer-dev/suslik:0.1.1.115-rocm
+docker pull ghcr.io/bennobaer-dev/suslik:0.1.1.120-gpu
+docker pull ghcr.io/bennobaer-dev/suslik:0.1.1.120-cuda
+docker pull ghcr.io/bennobaer-dev/suslik:0.1.1.120-cpu
+docker pull ghcr.io/bennobaer-dev/suslik:0.1.1.120-gpu-legacy
+docker pull ghcr.io/bennobaer-dev/suslik:0.1.1.120-rocm
 ```
 
 > **Testing variants:** `gpu-legacy` and `rocm` follow every release under `latest-*` like
@@ -214,7 +215,8 @@ it says `running on CPU` instead, the host driver/runtime versions don't match �
 ## Older Intel iGPUs (HD 5xxx/UHD 6xx, 5th–10th gen Core): the `gpu-legacy` variant
 
 Intel's current compute runtime only covers Gen12 and later — on a 5th–10th gen iGPU the
-regular `-gpu` image falls back to CPU (loudly, and with a banner pointing here). The
+regular `-gpu` image falls back to CPU with its default backend `auto` (loudly, and with a banner
+pointing here). The
 `gpu-legacy` variant ships Intel's legacy1 runtime instead and is confirmed working on a
 UHD 630 (Gen9). Gen8/Broadwell (5th gen Core, e.g. HD 5500) is covered by Intel's legacy1
 platform list (OpenCL 3.0) but has no field confirmation yet — reports welcome. Note VAAPI
@@ -393,9 +395,14 @@ To update:
 docker compose pull && docker compose up -d
 ```
 
-Your data is not in the image. Everything suslik learns — reference faces, the unknown pool,
-settings, event history — lives in the `/data` volume from your compose file and survives the
-update. One exception is announced in the release notes: the first version with the *reference
+Your data is not in the image. Reference faces, the unknown pool and settings live in the `/data`
+volume from your compose file and survive the update. Event data is cleaned up after 14 days by
+default (`aufbewahrung_tage` on the **Advanced** page): event folders without ground truth are
+deleted; the pieces of the unknown queue, the log of names written to Frigate and, once its whole
+month is past that limit, the monthly archive of the event record go to the trash. If you update
+from a version before 0.1.1.115 and have not set your own value, the first start deletes event
+folders without ground truth that are older than 14 days for good.
+One exception is announced in the release notes: the first version with the *reference
 source* moves your learned faces once into a new storage layout on its first start (see
 [Data layout and the one-time migration](#data-layout-and-the-one-time-migration) below). Read the
 release notes before a major jump, then check the footer of any page in the web UI: it shows the
@@ -410,7 +417,7 @@ A `latest-*` tag only moves once a release has been deployed and verified on rea
 when to move, pin the version explicitly:
 
 ```yaml
-    image: ghcr.io/bennobaer-dev/suslik:0.1.1.115-cpu
+    image: ghcr.io/bennobaer-dev/suslik:0.1.1.120-cpu
 ```
 
 To move, change the tag and run `docker compose up -d`. Recent versions stay pullable, but a

@@ -16,11 +16,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} imágenes",
     "gesichter.galerie.gemischt": "el catálogo parece mezclado",
     "gesichter.galerie.vorschlag": "{n} sugerencia(s) para quitar",
-    "gesichter.galerie.knopf_entfernen": "quitar",
-    "gesichter.galerie.knopf_aehnliche": "buscar rostros coincidentes",
+    "gesichter.galerie.knopf_entfernen": "Quitar foto",
+    "gesichter.galerie.knopf_entfernen_aria": "Quitar foto {ref} de {person}",
+    "gesichter.galerie.knopf_aehnliche": "Buscar coincidencias",
     "gesichter.galerie.knopf_qs": "Comprobar calidad",
-    "gesichter.galerie.knopf_loeschen": "Eliminar persona\u2026",
-    "gesichter.galerie.knopf_umbenennen": "Renombrar persona\u2026",
+    "gesichter.galerie.knopf_loeschen": "Eliminar persona",
+    "gesichter.galerie.knopf_umbenennen": "Renombrar persona",
     "gesichter.galerie.hinweis_leer": "aún sin imágenes",
     "gesichter.upload.titel": "Subir foto",
     "gesichter.upload.attr_person": "persona existente\u2026",
@@ -136,10 +137,9 @@ T = {
     "kameras.karte.rec_aus": "sin rec",
     "kameras.karte.pill_aus": "apagada en Frigate",
     "kameras.karte.pill_keine_detektion_titel":
-        (
-        'Frigate no tiene detección de personas en este stream, por lo que no pueden llegar eventos'
-        ' de persona. Activa la detección en Frigate o usa otro stream.'
-    ),
+        "Frigate no tiene detección de personas en este stream, por lo que no pueden llegar eventos de persona. Activa "
+        "la detección en Frigate o usa otro stream.",
+
     "kameras.karte.pill_keine_detektion": "sin detección en Frigate",
     "kameras.karte.prio": "prioridad",
     "kameras.prio.low": "baja",
@@ -189,7 +189,9 @@ T = {
     "areas.verwaltung.knopf_anlegen": "Añadir área",
     "areas.verwaltung.titel_zuweisen": "Asignar cámaras",
     "areas.verwaltung.satz_zuweisen":
-        "Cada cámara pertenece exactamente a un área; las no asignadas se quedan en 'Default'. Guardar aplica sin reiniciar.",
+        "Cada cámara pertenece exactamente a un área; las no asignadas se quedan en 'Default'. Guardar no requiere "
+        "reiniciar el servicio.",
+
     "areas.verwaltung.pill_nicht_gesehen": "no vista",
     "areas.verwaltung.attr_nicht_gesehen":
         "asignada antes, ahora mismo no está en Frigate",
@@ -319,7 +321,7 @@ T = {
     "aehnliche.vorschlaege.knopf_alle":
         "Aplicar todos los recomendados ({n})",
     "aehnliche.vorschlaege.knopf_gewaehlt": "Aplicar la selección a {person}",
-    "aehnliche.vorschlaege.knopf_neu": "buscar de nuevo",
+    "aehnliche.vorschlaege.knopf_neu": "Buscar de nuevo",
     "aehnliche.vorschlaege.fuss":
         "a fecha de {stand} · recomendado = {person} con confianza + "
         "calidad de referencia",
@@ -337,6 +339,7 @@ T = {
     "aehnliche.vorrat.auch_anker": "también en un grupo de caras",
     "aehnliche.vorrat.knopf_gewaehlt": "Aplicar la selección a {person}",
     # ------------------------------------------------- routes/frigate ---
+    "frigate.titel": "Frigate",
     "frigate.verbindung.titel": "Conexión",
     "frigate.verbindung.satz":
         "Mi programa lee eventos e instantáneas de tu Frigate a través de "
@@ -357,18 +360,15 @@ T = {
     "frigate.kameras.knopf": "Gestionar cámaras",
     "frigate.sync.titel": "Sincronización",
     "frigate.sync.satz":
-        (
-        'Mantiene al día los dos bancos de rostros: envía a Frigate rostros revisados, importa solo'
-        ' lo que tiene Frigate — siempre lo decides, nunca automático.'
-    ),
+        "Compara los dos bancos de rostros: envía a Frigate rostros revisados e importa los que solo tiene Frigate. "
+        "Este es el paso de revisión manual; la exportación automática tras nuevas referencias (ajuste frigate_sync, "
+        "si está activado) funciona por separado.",
     "frigate.sync.knopf": "Revisar y sincronizar",
     "frigate.fr.titel": "Reconocimiento facial propio de Frigate",
     "frigate.fr.satz":
-        (
-        'Frigate tiene su propio reconocimiento facial. Este programa funciona con o sin él — el in'
-        'terruptor está en la configuración de Frigate (se lee en directo aquí) y decide si se acep'
-        'tan subidas de referencias.'
-    ),
+        "Frigate tiene su propio reconocimiento facial. Este programa funciona con o sin él — el interruptor está en "
+        "la configuración de Frigate (se lee en directo aquí) y decide si se aceptan subidas de referencias.",
+
     "frigate.fr.beweis_unbekannt": "estado desconocido — {detail}",
     "frigate.js.url_fehlt": "introduce la URL de Frigate",
     "frigate.js.fehler": 'error:',
@@ -435,29 +435,27 @@ T = {
         "Los cambios quedan auditados (config_audit.jsonl); tras guardar, "
         "el servicio se reinicia limpiamente.",
     "antwort.support_token_neu": "nuevo token de soporte creado — el antiguo queda invalido; copialo ahora, se muestra solo esta vez",
-    "konfiguration.neustart.titel": 'Reiniciar el servicio',
-    "konfiguration.neustart.satz": (
-        'Reinicia este servicio en el sitio (el contenedor sigue en marcha; los datos se conservan)'
-        '. úsalo si el procesamiento parece atascado; los eventos pendientes se reanudan después de'
-        'l reinicio.'
-    ),
-    "konfiguration.neustart.knopf": 'Reiniciar procesamiento',
+    "konfiguration.neustart.titel": "Reiniciar el servicio de procesamiento",
+    "konfiguration.neustart.satz":
+        "Reinicia este servicio en el sitio (el contenedor sigue en marcha; los datos se conservan). Úsalo si el "
+        "procesamiento parece atascado; los eventos pendientes se reanudan después del reinicio.",
+    "konfiguration.neustart.knopf": "Reiniciar procesamiento",
     "konfiguration.neustart.frage": "¿Reiniciar el servicio ahora? El procesamiento se pausa unos segundos.",
     "antwort.neustart": "Reiniciando — esta página vuelve a responder en unos segundos.",
     "konfiguration.support.titel": "Acceso remoto de soporte",
-    "konfiguration.support.satz": (
-        'El token de soporte puede descargar toda la carpeta de datos (config enmascarada) más seis'
-        ' acciones remotas: reiniciar, reproducir, medición fina, alternar depuración, sondeo de ar'
-        'chivos y vaciar cache. suslik sirve HTTP sin cifrar; sin un proxy inverso TLS el token via'
-        'ja sin cifrar. Trátelo como una contraseña.'
-    ),
+    "konfiguration.support.satz":
+        "El token de soporte puede descargar toda la carpeta de datos (config enmascarada) más seis acciones remotas: "
+        "reiniciar, volver a pasar eventos, medición fina, alternar depuración, sondeo de archivos y vaciar cache. Las "
+        "áreas de rostros y cuerpo contienen imágenes de personas reales. El interruptor support_zugriff está en la "
+        "tabla de abajo, apagado por defecto. suslik sirve HTTP sin cifrar; sin un proxy inverso TLS el token viaja "
+        "sin cifrar. Trátalo como una contraseña.",
     "konfiguration.support.token_gesetzt": "Hay un token de soporte establecido.",
     "konfiguration.support.token_fehlt": "Aun no hay token de soporte.",
     "konfiguration.support.knopf_token": "Crear token nuevo",
-    "konfiguration.support.einmal_hinweis": (
-        'El token se muestra exactamente una vez después de crearlo. Cópialo ahora — no se puede re'
-        'cuperar; más adelante solo se muestra •••.'
-    ),
+    "konfiguration.support.einmal_hinweis":
+        "El token se muestra exactamente una vez después de crearlo. Cópialo ahora — no se puede recuperar; más "
+        "adelante solo se muestra •••.",
+
     "konfiguration.titel": "Ajustes avanzados",
     "konfiguration.kopf.satz1":
         "Los cambios quedan auditados (config_audit.jsonl); tras guardar, "
@@ -479,15 +477,15 @@ T = {
     "konfiguration.param.support_zugriff": 'Acceso de soporte',
     "konfiguration.param.clip_aufnahme_deckel_s": 'Techo de espera de clip (segundos)',
     "konfiguration.param.live_verworfen_speichern": 'Almacenar marcos de video en vivo rechazados',
+
     "konfiguration.frigate_auth.erkl_password":
         "contrase\u00f1a de esa cuenta. Se guarda junto al resto de los ajustes en /data "
         "y no se vuelve a mostrar \u2014 deje el campo en blanco para conservarla",
     "konfiguration.frigate_auth.erkl_tls":
-        (
-        'Comprobar el certificado TLS de Frigate. El puerto autenticado de Frigate viene con un cer'
-        'tificado autofirmado. Desactive la verificación solo para ese puerto sobre HTTPS si no ha '
-        'reemplazado el certificado'
-    ),
+        "comprobar el certificado TLS de Frigate. El puerto autenticado de Frigate (8971) viene de f\u00e1brica con un "
+        "certificado autofirmado, as\u00ed que desactive esto si se conecta por https y no ha sustituido ese "
+        "certificado",
+
     "konfiguration.frigate_auth.pw_gesetzt": "guardada \u2014 d\u00e9jelo en blanco para conservarla",
     "konfiguration.frigate_auth.pw_leer": "sin contrase\u00f1a guardada",
     "konfiguration.abschnitt_alle": "Todos los parámetros",
@@ -554,10 +552,10 @@ T = {
         "límite por perspectiva alcanzado ({k} conservadas)",
     "lernanker.detail.skip_weiter": "Omitir este grupo",
     "lernanker.detail.skip_zurueck": "Omitir — volver a los grupos",
-    "lernanker.detail.knopf_ja": "Sí, es {name}",
-    "lernanker.detail.knopf_andere": "Otra persona &#8230;",
+    "lernanker.detail.knopf_ja": "Confirmar {name}",
+    "lernanker.detail.knopf_andere": "Elegir otra persona",
     "lernanker.detail.knopf_benennen_easy":
-        "Poner nombre a este grupo &#8230;",
+        "Nombrar este grupo",
     "lernanker.detail.knopf_alle": "Seleccionar todas las recomendadas",
     "lernanker.detail.knopf_keine": "Quitar toda la selección",
     "lernanker.detail.attr_name": "nombre de la persona (nuevo o existente)",
@@ -579,7 +577,7 @@ T = {
         "incorporadas al reconocimiento se conservan. No se puede "
         "deshacer.",
     "lernanker.liste.knopf_alte":
-        "Eliminar todas las ejecuciones antiguas (conservar {neuester})",
+        "Eliminar ejecuciones antiguas",
     "lernanker.liste.lauf_zeile":
         "Eliminar una ejecución — elimina de forma permanente todos sus "
         "grupos e imágenes extraídas (las referencias que ya incorporaste "
@@ -612,17 +610,16 @@ T = {
     # ---------------------------------------------- routes/syncauswahl ---
     "syncauswahl.titel": "Revisar y sincronizar — referencias a Frigate",
     "syncauswahl.kopf.satz":
-        (
-        'Frigate rechaza cada referencia sin rostro detectable. Esta página lo comprueba primero, m'
-        'uestra las candidatas y envía solo las marcadas. Auto-sync usa la misma lista de exclusión.'
-    ),
+        "Frigate rechaza cada referencia sin rostro detectable. Esta página lo comprueba primero, muestra las "
+        "candidatas y envía solo las marcadas. La sincronización automática usa la misma lista de exclusión.",
+
     "syncauswahl.fehler.titel": "Candidatas no disponibles",
     "syncauswahl.fehler.satz":
         "La lista de candidatas necesita un Frigate accesible — su banco "
         "de rostros es una de las dos mitades de la comparación.",
     "syncauswahl.link_diagnose_auf": "abrir el diagnóstico",
     "syncauswahl.link_diagnose": "diagnóstico",
-    "syncauswahl.link_system": "volver a Sistema",
+    "syncauswahl.link_system": "Volver a Sistema",
     "syncauswahl.kachel.frigate_abgelehnt": "Frigate rechazó: {fehler}",
     "syncauswahl.kachel.pruefe": "comprobando …",
     "syncauswahl.kachel.vorpruefung_ok": "comprobación previa correcta",
@@ -631,11 +628,11 @@ T = {
     "syncauswahl.kachel.kein_gesicht": "no se detecta ningún rostro",
     "syncauswahl.kachel.kein_grund": "sin motivo indicado",
     "syncauswahl.kachel.senden": "enviar",
-    "syncauswahl.kachel.knopf_skip": "omitir",
+    "syncauswahl.kachel.knopf_skip": "Omitir",
     "syncauswahl.kachel.attr_skip":
         "No enviar nunca esta imagen — queda recordada y la "
         "sincronización automática también la omite",
-    "syncauswahl.kachel.knopf_restore": "restaurar",
+    "syncauswahl.kachel.knopf_restore": "Restaurar",
     "syncauswahl.kachel.attr_restore":
         "Devolver esta imagen a la lista de candidatas",
     "syncauswahl.geloescht.satz_import":
@@ -643,7 +640,7 @@ T = {
     "syncauswahl.geloescht.satz_export":
         "se envió exactamente con este nombre y allí ya no está",
     "syncauswahl.geloescht.badge": "eliminada en Frigate",
-    "syncauswahl.knopf_anbieten": "ofrecer de nuevo",
+    "syncauswahl.knopf_anbieten": "Ofrecer de nuevo",
     "syncauswahl.geloescht.attr_anbieten":
         "Devolverla a la lista de candidatas — la próxima sincronización "
         "(manual o automática) la envía de nuevo",
@@ -675,8 +672,9 @@ T = {
     "syncauswahl.bilanz.exportiert":
         "{n} enviadas antes (Frigate las renombró)",
     "syncauswahl.bilanz.abgewaehlt": "{n} deseleccionadas",
-    "syncauswahl.bilanz.vorrat": '{n} referencias solo en local (basadas en embeddings, no transferibles)',
-    "syncauswahl.bilanz.nur_frigate": '{n} imágenes de referencia solo en Frigate',
+    "syncauswahl.bilanz.vorrat": "{n} referencias solo en local (basadas en embeddings, no transferibles)",
+    "syncauswahl.bilanz.nur_frigate": "{n} imágenes de referencia solo en Frigate",
+
     "syncauswahl.bilanz.je_person": "En Frigate, por persona:",
     "syncauswahl.bilanz.kandidaten.eins": "{n} candidata",
     "syncauswahl.bilanz.kandidaten.viele": "{n} candidatas",
@@ -702,7 +700,7 @@ T = {
         "suslik no escribe en Frigate ahora mismo.",
     "syncauswahl.knopf_alle": "Seleccionar todo",
     "syncauswahl.knopf_keine": "Quitar toda la selección",
-    "syncauswahl.knopf_transfer": "Transferir {n} seleccionadas a Frigate",
+    "syncauswahl.knopf_transfer": "Enviar {n} a Frigate",
     "syncauswahl.leer.titel": "Nada que enviar",
     "syncauswahl.leer.satz":
         "Cada referencia o bien ya llegó a Frigate o bien está "
@@ -768,10 +766,9 @@ T = {
     "syncauswahl.ergebnis.dauer": "duró {n} s",
     # ---------------------------------------------------- routes/live ---
     "live.hinweis_cpu":
-        (
-        'En CPU, cada vigilancia es costosa: una comprobación de cuadro tarda ~1–2 s (GPU: <1 s), y'
-        ' las vigilancias compiten por la CPU. Comience con una.'
-    ),
+        "En CPU, cada vigilancia es costosa: una comprobación de cuadro tarda ~1–2 s (GPU: <1 s), y las vigilancias "
+        "compiten por la CPU. Empieza con una.",
+
     "live.zeile.alter": "(antigüedad: {tage} día(s))",
     "live.test.zeile":
         "prueba de fuente {wann}: {aufloesung} → {skala}, {bilder_s} "
@@ -788,8 +785,8 @@ T = {
     "live.test.fehlgeschlagen":
         "la última prueba de fuente FALLÓ ({wann}): {fehler}",
     "live.messung.zeile": "carga medida el {wann}: {text}",
-    "live.messung.veraltet":
-        '— OBSOLETA: la fuente cambió desde esta medición; vuelva a medir',
+    "live.messung.veraltet": "— OBSOLETA: la fuente cambió desde esta medición; vuelve a medir",
+
     "live.messung.fehlgeschlagen":
         "la última medición de carga FALLÓ ({wann}): {fehler}",
     "live.zaehler.auftritte": "{n} visitas",
@@ -835,8 +832,8 @@ T = {
         "Frigate",
     "live.kachel.pill_fremd": "no está en Frigate",
     "live.knopf_test": "Ejecutar prueba de fuente",
-    "live.knopf_enable": "Activar",
-    "live.knopf_disable": "Desactivar",
+    "live.knopf_enable": "Activar vigilancia",
+    "live.knopf_disable": "Desactivar vigilancia",
     "live.banner.kameraliste":
         "No se pudo leer la lista de cámaras de Frigate: {fehler}",
     "live.sperre.cpu_titel": "Modo CPU",
@@ -864,7 +861,7 @@ T = {
     "live.warnung.satz": "Live {n} tiene cambios sin guardar.",
     "live.warnung.speichern": "Guardar y cambiar",
     "live.warnung.verwerfen": "Descartar",
-    "live.warnung.bleiben": "Quedarse aquí",
+    "live.warnung.bleiben": "Seguir editando",
     "live.kein_platz": "{kamera} no tiene puesto y todos los puestos están ocupados. Vacía primero un puesto.",
     "live.abschnitt.engine": "Motor y carga",
     "live.leer.titel": "No se han encontrado cámaras.",
@@ -900,7 +897,8 @@ T = {
     "live.pause.kopf": "Desde el primer rostro de una visita notificada, hay silencio durante este tiempo:",
     "live.pause.besuche": "Las visitas que empiezan en ese tiempo no reciben vídeo ni «Persona desconocida».",
     "live.pause.name": "El mismo nombre vuelve como pronto tras los mismos segundos.",
-    "live.detail.scharf_hinweis": 'Home Assistant (MQTT) no ignora la pausa de push.',
+    "live.detail.scharf_hinweis": "Home Assistant (MQTT) ignora la pausa de push.",
+
     "live.abschnitt.test": "Prueba de fuente",
     "live.detail.gesperrt_hinweis":
         "probar y medir no están disponibles mientras la vigilancia en "
@@ -958,6 +956,7 @@ T = {
     "live.workeraus.erklaerung": "Mientras el vigilante funciona, el análisis de eventos omite los eventos de esta cámara, salvo cuando Frigate nombra a una persona.",
     "live.frigate.schalter": 'Crear un evento en Frigate para una persona reconocida',
     "live.frigate.erklaerung": 'Crea su propio evento con el nombre reconocido. Opcional.',
+
     "live.frigate.abstand_label": "Intervalo por persona",
     "live.frigate.abstand_hinweis": "Vacío significa la pausa de push.",
     # --- WS2 (Bauplan analysen/bauplan_waechterseite.md): die Einstellseite eines Waechters nach der
@@ -998,11 +997,11 @@ T = {
     "live.push.video_hinweis": "Un vídeo por visita notificada, desde el primer rostro.",
     "live.push.nur_telegram": "solo Telegram",
     "live.push.videolaenge": "Duración del vídeo",
-    "live.push.neben": 'También informe de personas desconocidas en visitas con una persona reconocida',
-    "live.push.neben_hinweis": (
-        'Luego también se envía un mensaje de "Persona desconocida" cuando alguien fue reconocido e'
-        'n la misma visita, sin imagen.'
-    ),
+    "live.push.neben": "Avisar también de personas desconocidas en visitas con una persona reconocida",
+    "live.push.neben_hinweis":
+        "Luego también se envía un mensaje de «Persona desconocida» cuando alguien fue reconocido en la misma visita, "
+        "sin imagen.",
+
     "live.abschnitt.besuch": "Visita",
     "live.besuch.zweck": "Una visita empieza con el primer rostro y termina cuando no se ha visto ninguno durante este tiempo. Después, la misma persona puede reconocerse de nuevo.",
     "live.besuch.global": "Igual para todas las cámaras: {fps} fotogramas por segundo, {stimmen} votos mínimos.",
@@ -1186,11 +1185,10 @@ T = {
     "erkennung.knopf_register_face": "Registrar rostro …",
     "erkennung.gesicht.titel": "Reconocimiento facial",
     "erkennung.gesicht.satz":
-        (
-        'La vía más precisa: cada recorrido se verifica contra los rostros de las personas que has '
-        'enseñado al sistema. Es la columna vertebral — cuerpo y visión cuelgan de su veredicto del'
-        ' recorrido, por lo que no se puede desactivar en esta versión (cuerpo y visión dependen de ello).'
-    ),
+        "La vía más precisa: cada recorrido se verifica contra los rostros de las personas que has enseñado al "
+        "sistema. Es la columna vertebral — cuerpo y visión cuelgan de su veredicto del recorrido, por lo que no se "
+        "puede desactivar en esta versión.",
+
     "erkennung.gesicht.beweis_personen": "{n} personas",
     "erkennung.gesicht.beweis_bilder": "{n} imágenes de referencia",
     "erkennung.gesicht.knopf_verwalten": "Gestionar personas …",
@@ -1205,7 +1203,8 @@ T = {
         "inactivo (la detección de visión está desconectada)",
     "erkennung.koerper.knopf_register": "Registrar cuerpo …",
     "erkennung.koerper.melden.titel": "Notifica a:",
-    "erkennung.koerper.melden.nur_anzeige": 'ninguno (solo visual)',
+    "erkennung.koerper.melden.nur_anzeige": "ninguno (solo mostrar)",
+
     "erkennung.koerper.melden.leer": "Nada seleccionado: el nombre solo se muestra.",
     "erkennung.koerper.melden.nicht_eingerichtet": "no configurado",
     "erkennung.koerper.melden.aria": "Canales de aviso del reconocimiento de personas",
@@ -1217,9 +1216,9 @@ T = {
     "erkennung.unter.nur_ohne_gesicht": 'Solo si no hay rostro',
     "erkennung.unter.wenn_noetig": 'Si es necesario',
     "erkennung.vision.titel": "Visión por IA",
-    "erkennung.vision.status_paused": 'Pausado',
+    "erkennung.vision.status_paused": "En pausa",
+    "erkennung.vision.beta": "Beta",
 
-    "erkennung.vision.beta": 'Beta',
     "erkennung.vision.satz":
         "Una IA de imágenes como árbitro para los casos difíciles. "
         "Necesita un endpoint de modelo (local o de pago) — cada "
@@ -1268,7 +1267,7 @@ T = {
     "faces.qualitaet.titel": "Calidad de imagen",
     "faces.qualitaet.stand":
         "última comprobación {wann} &middot; {n} hallazgo(s)",
-    "faces.qualitaet.knopf_check": "Comprobar la calidad de mis imágenes",
+    "faces.qualitaet.knopf_check": "Comprobar calidad de foto",
     "faces.qualitaet.popup_satz":
         "Vuelve a medir cada imagen de referencia (incl. la calidad facial) y "
         "busca imágenes débiles, casi duplicadas y rostros confundidos. Tarda "
@@ -1277,7 +1276,7 @@ T = {
     "faces.qualitaet.label_eine": "Una persona:",
     "faces.qualitaet.knopf_start": "Iniciar comprobación",
     "faces.qualitaet.knopf_abbrechen": "Cancelar",
-    "faces.qualitaet.knopf_ergebnisse": "Últimos resultados &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Resultados anteriores",
     "faces.qualitaet.satz": "Encuentra imágenes débiles o confundidas.",
     # ----------------------------------------------- routes/qualitaet ---
     "qualitaet.kopf.titel": "Calidad — banco de referencias",
@@ -1391,13 +1390,13 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Interruptor de limpieza para los desconocidos recogidos "
         "automáticamente: llega con la fase de nombres.",
-    "lernwizard.wizard.knopf_letzte": "últimos {n}",
-    "lernwizard.wizard.knopf_alle": "TODOS los alcanzables",
+    "lernwizard.wizard.knopf_letzte": "Últimos {n}",
+    "lernwizard.wizard.knopf_alle": "Todos los alcanzables",
     "lernwizard.wizard.attr_eigen": "N propio",
     "lernwizard.wizard.knopf_go": "ir",
     "lernwizard.wizard.scope_titel": "Alcance (eventos, no días)",
     "lernwizard.wizard.scope_hinweis":
-        "TODOS repasa todo el historial alcanzable (limitado por la "
+        "«Todos los alcanzables» repasa todo el historial alcanzable (limitado por la "
         "retención de Frigate — el balance de abajo muestra hasta dónde).",
     "lernwizard.wizard.auswahl_titel": "Tu selección",
     "lernwizard.wizard.auswahl_zeile":
@@ -1649,7 +1648,8 @@ T = {
     "nav.bereich.activity": "Actividad",
     "nav.bereich.faces": "Personas",
     "nav.bereich.learn": "Aprender",
-    "nav.bereich.person": 'Reconocimiento corporal',
+    "nav.bereich.person": "Reconocimiento corporal",
+
     "nav.bereich.vision": "Visión",
     "nav.bereich.live": "En directo",
     "nav.bereich.frigate": 'Frigate',
@@ -1757,14 +1757,13 @@ T = {
     "js.lernlauf.tag_fehlt": "elige primero un día",
     "js.lernlauf.abbruch_frage": "¿Abortar este aprendizaje?",
     "js.notif.frage": "¿Guardar los ajustes de notificaciones y reiniciar el servicio?",
-    "js.frigate.ro_frage": (
-        '¿Dejar de escribir (solo lectura)? suslik dejará de escribir nombres reconocidos o subcáma'
-        'ras en Frigate, ni subirá caras de referencia.'
-    ),
-    "js.frigate.rw_frage": (
-        '¿Activar la escritura? suslik escribirá nombres reconocidos en Frigate (sub-etiquetas + si'
-        'ncronización de referencias).'
-    ),
+    "js.frigate.ro_frage":
+        "¿Dejar de escribir (solo lectura)? suslik ya no escribirá nada en Frigate: ni sub_labels, ni subidas de "
+        "referencias, ni eventos de las vigilancias.",
+    "js.frigate.rw_frage":
+        "¿Activar la escritura? suslik escribirá nombres reconocidos en Frigate (sub_labels + sincronización de "
+        "referencias).",
+
     "js.catchup.frage": "¿Omitir a partir de ahora la recuperación de eventos perdidos al iniciar? El servicio se reinicia para aplicarlo.",
     "catchup.knopf": 'Recuperar',
     "catchup.knopf.tooltip": 'Hay eventos sin procesar en espera',
@@ -1803,12 +1802,12 @@ T = {
     "js.sync.fortschritt": "{done}/{total} rostros ({current}) {pct}%",
     "js.sync.fertig": "hecho: {ok} ok, {gate} omitidos — recargando …",
     "js.sync.fehler": "la sincronización falló: {grund}",
-    "js.syncauswahl.knopf": "Transferir {n} seleccionadas a Frigate",
+    "js.syncauswahl.knopf": "Enviar {n} a Frigate",
     "js.syncauswahl.nichts": "Nada seleccionado",
     "js.syncauswahl.nichts_klein": "nada seleccionado",
-    "js.syncauswahl.skip": "omitir",
-    "js.syncauswahl.restore": "restaurar",
-    "js.syncauswahl.wieder": "ofrecer de nuevo",
+    "js.syncauswahl.skip": "Omitir",
+    "js.syncauswahl.restore": "Restaurar",
+    "js.syncauswahl.wieder": "Ofrecer de nuevo",
     "js.syncauswahl.zurueck_laeuft": "devolviéndola …",
     "js.syncauswahl.frage": "¿Enviar {n} imagen(es) de referencia a Frigate?",
     "js.syncauswahl.fehl_knopf": "la transferencia falló",
@@ -2425,7 +2424,9 @@ T = {
     ),
     "vision.schalter.fehlt_galerien": "{n} de {soll} galerias aprobadas — crea una en 'Crear una galeria'",
     "vision.schalter.fehlt_test": "una prueba de conexion en verde",
-    "vision.schalter.fehlt_kandidaten": "imagenes juzgadas como fuente de candidatos — aparecen mientras corre un paso; activa la 'recogida de diagnostico' en Persona si quieres que se conserven",
+    "vision.schalter.fehlt_kandidaten":
+        "imagenes juzgadas como fuente de candidatos — aparecen mientras corre un paso; activa la 'recogida de "
+        "diagnostico' en Reconocimiento corporal si quieres que se conserven",
     "vision.schalter.titel_an": "La detección de visión está activada",
     "vision.schalter.titel_aus": "La detección de visión está desactivada",
     "vision.schalter.aus_satz":
@@ -3689,8 +3690,7 @@ del día vaya completando a las personas conocidas entre medias.</p>""",
     "systemstat.block.live": "En directo",
     "systemstat.nicht_verfuegbar": "no disponible",
     "systemstat.kein_prozent": "sin porcentaje",
-    "systemstat.ja": "sí",
-    "systemstat.nein": 'no',
+
     "systemstat.verlauf.leer": "aún sin histórico",
     "systemstat.verlauf.aria": "la última hora",
     "systemstat.cpu.anzahl": "Núcleos",
@@ -3738,12 +3738,13 @@ del día vaya completando a las personas conocidas entre medias.</p>""",
     "systemstat.frigate.max": "más lento del último minuto",
     "systemstat.frigate.anfragen": "peticiones del último minuto",
     "systemstat.kachel.rueckstau": "Cola pendiente",
-    "systemstat.rueckstau.laeuft": "Trabajo pendiente",
     "systemstat.rueckstau.stand": "En cola · esperando · en análisis",
     "systemstat.rueckstau.stand_wert": '{gesamt} · {schlange} · {arbeit}',
     "systemstat.rueckstau.fenster": "Ventana hacia atrás",
     "systemstat.rueckstau.stufe": "Cola {stufe}",
     "systemstat.rueckstau.stufe_wert": "{n} · más antiguo {alter} s",
+    "systemstat.rueckstau.koerper_min": "{n} · más antiguo {alter} min",
+    "systemstat.rueckstau.koerper_h": "{n} · más antiguo {alter} h",
     "systemstat.kachel.live": "Motor en directo",
     "systemstat.live.waechter": "Vigilantes activos",
     "systemstat.live.supervisor": 'Supervisor',
@@ -3803,12 +3804,12 @@ del día vaya completando a las personas conocidas entre medias.</p>""",
     "anwesenheit.legende_leer": 'datos de corrida incompletos o faltantes',
     "anwesenheit.legende_teil": "en marcha, algunos eventos sin analizar",
     "anwesenheit.legende_jetzt": "ahora",
-    "anwesenheit.legende_satz": (
-        'El blanco significa que los datos de corrida para ese tiempo faltan o son incompletos. Por'
-        ' la noche, cuatro cuartas horas se combinan en una sola celda. Una celda verde con una esq'
-        'uina recortada significa que el servicio estaba funcionando pero algunos eventos no se ana'
-        'lizaron — pasa el ratón para ver los números.'
-    ),
+    "anwesenheit.legende_satz":
+        "El blanco significa una sola cosa: el servicio no estaba en marcha en ese momento. De noche una celda abarca "
+        "cuatro cuartos de hora. Sin presencia registrada queda en blanco en cuanto el servicio no estuvo en marcha en "
+        "uno de ellos. Una celda verde con una esquina recortada indica que el servicio funcionaba pero algunos "
+        "eventos no se analizaron: pasa el ratón para ver las cifras.",
+
     "anwesenheit.zaehler": "{zeilen} marcas leídas, {kaputt} líneas dañadas omitidas.",
     "anwesenheit.gekappt": "El archivo del día supera el límite de lectura; solo se ha leído su final.",
     "anwesenheit.nie": "No vistos en esta vista: {namen}",
