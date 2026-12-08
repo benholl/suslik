@@ -11,3 +11,7 @@ sub_label_schreiben: false
 frigate_sync: false
 anwesenheit_push: false
 alert_kategorien: []
+
+# Resource limits (container runtime, not a suslik setting): set mem_limit / cpus in your
+# compose.yml or `docker run --memory` / `--cpus`. suslik reads the container memory limit to
+# cap live watchers; without one the brake is inactive. See docs/installation.md (RAM).

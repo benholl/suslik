@@ -350,3 +350,21 @@ Honest list of what suslik does not do yet:
   many busy cameras. Real paging is planned.
 
 Next: [usage.md](usage.md) · [hardware-acceleration.md](hardware-acceleration.md)
+
+## Container resource limits (S8)
+
+Resource limits are a property of the container runtime, not of suslik: set
+`mem_limit` / `cpus` in your `compose.yml` or `--memory` / `--cpus` with
+`docker run`. suslik reads the container's own memory limit to cap live
+watchers (one more watcher is refused while less than ~2 GiB stays free);
+without a limit that brake is inactive. See `docs/installation.md` (RAM).
+
+## Web UI access token (web_token)
+
+Optional. Default empty means no authentication (current behaviour). Set a
+non-empty secret in `verifyd.yaml` (`web_token: "..."`) or the container
+environment to require it for every HTTP route except `/health` (container
+healthchecks keep working). Clients may send `Authorization: Bearer <token>`
+or a cookie; visiting `/?token=<token>` sets the cookie and redirects. Tokens
+are compared with `hmac.compare_digest`. Keep the value secret; it travels in
+plain text without TLS.

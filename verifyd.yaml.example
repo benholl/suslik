@@ -60,6 +60,7 @@ telegram_cooldown: 600   # throttle for unknown-person Telegram messages (second
 
 # Web + data
 web_port: 8199
+web_token: ""            # optional auth token for the web UI; empty = no auth (default). Set a secret to require login.
 data_dir: ./verify_data
 # clip_retention_d: 2   # optional: cached record clips are kept N days (default 2 — leave
                          # this line commented out unless you want a different number; a set

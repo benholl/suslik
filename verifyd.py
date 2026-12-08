@@ -34,6 +34,7 @@ from core import kette as _kette                      # Modulumbau R2: die Erken
 from core import melden as _melden                    # Modulumbau R3: die Meldewege (Live-Andock-API)
 from core import frames as _frames                    # .287: Clip-Debug [clipdbg] (Senke + Direkt-Zeilen; leichtgewichtig, kein cv2)
 from core import frigate_auth as _fauth                # 5e: DER eine Frigate-HTTP-Griff (Kennung immer, Login optional)
+from core import web_sicherheit as _ws                 # Wave 2 (S1/S2/S4/S5): Auth-Gate, CL-Clamp, Pfad-Containment
 from core.schoner import Schoner                      # .264: Frigate-Schoner (Rueckzug statt Retry)
 from core.livewache import DET_MIN_LIVE               # .402: DER det-Werkswert (ein Wert fuer Live und Szenario)
 from core import kamerakalib as _kk_ue                # Kamera-Kalibrierung: DIE Katalog-Latte je Kamera (31.08.)
@@ -1581,7 +1582,7 @@ def load_config(path):
                          # erfuellt) und wird in state/placement.json festgehalten. Explizite Werte
                          # (GPU/NPU/MIXED/CPU bzw. backend:) verhalten sich exakt wie bisher.
                          ("ov_device", "AUTO"), ("backend", ""), ("win_min", 3), ("win_thresh", 0.40), ("alert_cooldown", 300),
-                         ("web_port", 8199), ("data_dir", os.path.join(HERE, "verify_data")),
+                         ("web_port", 8199), ("data_dir", os.path.join(HERE, "verify_data")), ("web_token", ""),
                          ("trigger", "poll"), ("lookback_h", 2),
                          # .352 (Feld-Fund 26.08. an einer 31-Kamera-Anlage): wie viele
                          # Events der Nachhol-Sweep je Runde bei Frigate abholt. Der Wert
@@ -29491,18 +29492,33 @@ def make_handler(svc):
         # Body ist eine ANTWORT wert (413 mit beiden Zahlen), kein halber Body.
         # Deshalb liest ab hier JEDE Route durch diese beiden Griffe: ein
         # Deckel-Vergleich, eine Meldung, eine Stelle zum Nachziehen.
-        def _body_bytes(self, max_bytes):
+        def _body_bytes(self, max_bytes, require_cl=False):
             """Body roh lesen -> bytes (leer bei fehlendem Body) oder
-            _ABGEWIESEN; im Abweisungsfall ist die 413-Antwort BEREITS
+            _ABGEWIESEN; im Abweisungsfall ist die 413/400/411-Antwort BEREITS
             gesendet und der Aufrufer muss sofort zurueckkehren.
 
-            Wirft nicht: ein unbrauchbares Content-Length gilt als "kein Body"
-            (der Aufrufer landet dann in seinem eigenen Leer-Zweig), nie als
-            Traceback im Log."""
-            try:
-                n = int(self.headers.get("Content-Length", 0) or 0)
-            except (TypeError, ValueError):
+            Content-Length wird zentral geklemmt (S2/S7): n = max(0, min(n,
+            max_bytes)). Fehlender/ungueltiger Wert -> bei require_cl 411/400
+            (und _ABGEWIESEN), sonst "kein Body" (n=0)."""
+            _cl = self.headers.get("Content-Length", None)
+            if _cl is None or str(_cl).strip() == "":
+                if require_cl:
+                    self._send(411, json.dumps(
+                        {"ok": False, "msg": "Content-Length required"}),
+                        "application/json")
+                    return _ABGEWIESEN
                 n = 0
+            else:
+                try:
+                    n = int(str(_cl).strip())
+                except (TypeError, ValueError):
+                    if require_cl:
+                        self._send(400, json.dumps(
+                            {"ok": False, "msg": "invalid Content-Length"}),
+                            "application/json")
+                        return _ABGEWIESEN
+                    n = 0
+                n = _ws.clamp_content_length(n, max_bytes)
             if n > int(max_bytes):
                 self._send(413, json.dumps(
                     {"ok": False, "msg": f"request body {n} bytes exceeds the "
@@ -29665,7 +29681,62 @@ def make_handler(svc):
             except (BrokenPipeError, ConnectionResetError):
                 pass                                       # Browser hat abgebrochen (Spulen/Tab zu)
 
+        def _web_token_erwartet(self):
+            return str(cfg.get("web_token") or "").strip()
+
+        def _token_aus_request(self):
+            auth = self.headers.get("Authorization", "") or ""
+            if auth.lower().startswith("bearer "):
+                return auth[7:].strip()
+            try:
+                import http.cookies
+                c = http.cookies.SimpleCookie()
+                c.load(self.headers.get("Cookie", "") or "")
+                for _name in ("suslik_token", "web_token", "token"):
+                    if _name in c:
+                        return c[_name].value
+            except Exception:
+                pass
+            return ""
+
+        def _auth_erlaubt(self):
+            erwartet = self._web_token_erwartet()
+            if not erwartet:
+                return True
+            roh = urllib.parse.urlparse(self.path)
+            pfad = urllib.parse.unquote(roh.path)
+            if pfad == "/health":
+                return True
+            qs = urllib.parse.parse_qs(roh.query)
+            qtok = (qs.get("token") or [None])[0]
+            if qtok is not None:
+                if _ws.token_gleich(qtok, erwartet):
+                    if self.command == "GET":
+                        ziel = pfad
+                        rest = [(k, v) for k, v in urllib.parse.parse_qsl(roh.query)
+                                if k != "token"]
+                        if rest:
+                            ziel += "?" + urllib.parse.urlencode(rest)
+                        self.send_response(302)
+                        self.send_header("Location", ziel or "/")
+                        self.send_header("Set-Cookie",
+                                         "suslik_token=" + erwartet +
+                                         "; Path=/; HttpOnly; SameSite=Lax")
+                        self.end_headers()
+                        return False
+                    return True
+                self._send(401, "<html><body><h1>401</h1><p>Unauthorized</p></body></html>",
+                           "text/html; charset=utf-8")
+                return False
+            if _ws.token_gleich(self._token_aus_request(), erwartet):
+                return True
+            self._send(401, "<html><body><h1>401</h1><p>Unauthorized</p></body></html>",
+                       "text/html; charset=utf-8")
+            return False
+
         def do_POST(self):
+            if not self._auth_erlaubt():
+                return
             pfad = urllib.parse.unquote(self.path.split("?")[0])
             # CSRF-Schutz (Code-Review 24.07.): mutierende Requests nur same-origin. Ein Browser sendet
             # bei cross-site-POST immer Origin/Referer; weicht deren Host vom eigenen Host ab -> ablehnen.
@@ -32646,13 +32717,13 @@ def make_handler(svc):
                     if not re.fullmatch(_reg.PERSON_RE, person):
                         return self._send(400, json.dumps({"ok": False, "msg": "Person fehlt/ungueltig"}),
                                           "application/json")
-                    n = int(self.headers.get("Content-Length", 0))
-                    if n > 15 * 1024 * 1024:
-                        return self._send(400, json.dumps({"ok": False, "msg": "Datei > 15 MB"}),
-                                          "application/json")
+                    # S2/S7: Content-Length zentral geklemmt (clamp + missing/invalid -> 400/411).
+                    _daten = self._body_bytes(15 * 1024 * 1024, require_cl=True)
+                    if _daten is _ABGEWIESEN:
+                        return
                     # E3a-4: die Bytes gehen unveraendert nach state/upload/, den Satz schreibt der
                     # Job dateisatz des Worker-Dienstes, synchron mit der Frist der Analyse.
-                    ok, msg, erg = svc.upload_referenz(person, daten=self.rfile.read(n))
+                    ok, msg, erg = svc.upload_referenz(person, daten=_daten)
                     if ok:
                         svc.frigate_sync_export()          # falls frigate_sync an: nach Frigate spiegeln
                     return self._send(200 if ok else 400,
@@ -32695,6 +32766,8 @@ def make_handler(svc):
                 return self._send(400, '{"ok": false}', "application/json")
 
         def do_GET(self):
+            if not self._auth_erlaubt():
+                return
             roh = urllib.parse.urlparse(self.path)
             path = urllib.parse.unquote(roh.path)    # Crop-Namen enthalten Personennamen mit Leerzeichen (%20)
             if path == _reg.LEBENSZEICHEN_WEG:
@@ -34505,8 +34578,16 @@ def make_handler(svc):
                 return self._send(200, webui.layout(_sprache.t("nav.koerpernamen"), "/koerpernamen", inhalt,
                                                     self._banner()))
             if path.startswith("/koerperbilder/bild/"):  # KW4 Punkt 4: ein Bild der Schublade (core.refquelle)
-                from core import refquelle as _rq_kb
                 _bkb = path[len("/koerperbilder/bild/"):]
+                # S3: Handler-seitige Eingabehaertung (core.refquelle ist in diesem
+                # Baum nicht vorhanden -> Import erst hier, sonst 500). Pfad-Traversierung
+                # wird hier abgefangen; body_image selbst konnte nicht auditiert werden.
+                if ("/" in _bkb or "\\" in _bkb or ".." in _bkb):
+                    return self._send(404, b"gone")
+                try:
+                    from core import refquelle as _rq_kb
+                except Exception:
+                    return self._send(404, b"gone")
                 _pkb = _rq_kb.body_image(cfg, _bkb[:-len(".png")]) if _bkb.endswith(".png") else None
                 return self._send(200, _pkb, "image/png") if _pkb is not None else self._send(404, b"gone")
             if path == "/person_umbenennen/status":   # .542: Fortschritt des Umbenenn-Zugs
@@ -34964,9 +35045,9 @@ def make_handler(svc):
                 # Galerie-KOPIE ausliefern, Containment wie frueher /personlauf/bild (Stufe KW6 ausgebaut)
                 _rel = urllib.parse.unquote(path[len("/vision/galerie/bild/"):])
                 _pers, _, _datei = _rel.partition("/")
-                _wurz = os.path.normpath(os.path.join(cfg["data_dir"],
+                _wurz = os.path.realpath(os.path.join(cfg["data_dir"],
                                                       "personlern", "galerien"))
-                _voll = os.path.normpath(os.path.join(_wurz, _pers, _datei))
+                _voll = os.path.realpath(os.path.join(_wurz, _pers, _datei))
                 if _voll.startswith(_wurz + os.sep) and os.path.isfile(_voll):
                     return self._send(200, open(_voll, "rb").read(),
                                       "image/jpeg")
@@ -35524,7 +35605,8 @@ def make_handler(svc):
                 # jetzt eine Weiterleitung auf die Seite, die dieselbe Frage heute beantwortet; seit
                 # Bauplan analysen/bauplan_benennen.md BN3 fuer beide /unbekannte (/offen ist entfallen).
                 p = os.path.join(cfg["data_dir"], path.strip("/") + ".html")
-                if os.path.isfile(p):
+                _data_real = os.path.realpath(cfg["data_dir"])
+                if os.path.isfile(p) and os.path.realpath(p).startswith(_data_real + os.sep):
                     return self._send(200, open(p, "rb").read())
                 return self._send(302, "", "text/plain", location="/unbekannte")
             if path == "/doc" or path.startswith("/doc/"):  # Projekt-Doku -> GitHub. Frueher lieferte /doc/*
