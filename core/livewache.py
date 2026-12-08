@@ -4053,7 +4053,8 @@ class Engine:
         #                               Start oder Nachladen gebaut
         # MM2 (Bauplan mqtt_melden, V5): EINE Sendeschlange fuer alle Waechter und ein
         # Sendefaden live-mqtt, gestartet mit dem MQTT-Weg (_ensure_notification_paths).
-        self._mqtt_q = queue.SimpleQueue()
+        self._mqtt_q = queue.Queue(maxsize=256)
+        self._mqtt_dropped = 0
         self._mqtt_thread = None
         # --- Phase 2: Store-Reload + Auftrags-Strecke (Quelltest/Last-Messung)
         self.config_quelle = config_quelle    # callable -> frische cfg (livewached)
@@ -4259,13 +4260,17 @@ class Engine:
                 with k.lock:
                     if k.auftritt is not None:
                         self._appearance_end(k, k.auftritt, MQTT_END_STOPPED)
-            self._mqtt_q.put(None)
+            try:
+                self._mqtt_q.put(None, timeout=5)
+            except queue.Full:
+                pass
             self._mqtt_thread.join(timeout=10)
         with self._melde_lock:
-            offene = list(self._melde_threads)
+            offene = [t for t in self._melde_threads if t.is_alive()]
+            self._melde_threads = offene
         for t in offene:
             try:
-                t.join(timeout=10)
+                t.join(timeout=2)
             except RuntimeError:
                 pass
         if self.fr_queue is not None:
@@ -5299,7 +5304,10 @@ class Engine:
         # (Codex Runde 1 an Fassung 2, B3).
         if self._mqtt_on(k) and not k.stop_ev.is_set():
             for e in eintraege:
-                self._mqtt_q.put(e)
+                try:
+                    self._mqtt_q.put_nowait(e)
+                except queue.Full:
+                    self._mqtt_dropped += 1
             if trigger is not None:
                 a["mqtt_face"] = True         # nur ein uebergebenes face_found bekommt ein Ende (V3)
         return data
@@ -5309,11 +5317,14 @@ class Engine:
         -> None; mqtt_ende im Auftritt verhindert ein zweites Ende, auch wenn Stopp und Zeitgrenze zusammenfallen."""
         if not a.get("mqtt_face") or a.get("mqtt_ende") or not self._mqtt_on(k):
             return
-        self._mqtt_q.put({"k": k, "journal": None, "payload": {
-            "ts": round(self.wanduhr(), 1), "kamera": k.name,
-            "faces": [{"name": n, "stufe": s} for n, s in a["genannt"].items()],
-            "duration_s": round(a["letzter_fund_mono"] - a["seit_mono"], 1),
-            "reason": reason, "event": MQTT_APPEARANCE_ENDED}})
+        try:
+            self._mqtt_q.put_nowait({"k": k, "journal": None, "payload": {
+                "ts": round(self.wanduhr(), 1), "kamera": k.name,
+                "faces": [{"name": n, "stufe": s} for n, s in a["genannt"].items()],
+                "duration_s": round(a["letzter_fund_mono"] - a["seit_mono"], 1),
+                "reason": reason, "event": MQTT_APPEARANCE_ENDED}})
+        except queue.Full:
+            self._mqtt_dropped += 1
         a["mqtt_ende"] = True
 
 
@@ -6357,6 +6368,8 @@ class Engine:
              "anwesenheit": _anw.zaehler(),
              # MM2 (V10): wartende MQTT-Eintraege (ohne die gerade entnommene Runde)
              "mqtt_queue": self._mqtt_q.qsize(),
+             "mqtt_dropped": getattr(self, "_mqtt_dropped", 0),
+             "melde_threads": sum(1 for t in getattr(self, "_melde_threads", []) if t.is_alive()),
              "kacheln": {}}
         # Laufender Auftrag (Quelltest/Last-Messung): Phase + Restsekunden
         # fuer den UI-Countdown (User-Auflage: der User sieht jederzeit, WAS
@@ -6496,9 +6509,12 @@ class Engine:
         k.stoer_held_state = None
         if self._mqtt_on(k):
             # MM2 (V2): zuerst die MQTT-Uebergabe, der Text unveraendert; Journalart 'stoerung'.
-            self._mqtt_q.put({"k": k, "journal": {"art": "stoerung"},
-                              "payload": {"ts": round(self.wanduhr(), 1), "kamera": k.name, "stoerung": text,
-                                          "state": state, "event": MQTT_DISTURBANCE}})
+            try:
+                self._mqtt_q.put_nowait({"k": k, "journal": {"art": "stoerung"},
+                                  "payload": {"ts": round(self.wanduhr(), 1), "kamera": k.name, "stoerung": text,
+                                              "state": state, "event": MQTT_DISTURBANCE}})
+            except queue.Full:
+                self._mqtt_dropped += 1
         self._klog(k, f"STOERUNGS-MELDUNG: {text}")
         if not self.melder:
             return
