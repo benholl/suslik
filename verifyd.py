@@ -29524,7 +29524,17 @@ def make_handler(svc):
             Content-Length wird zentral geklemmt (S2/S7): n = max(0, min(n,
             max_bytes)). Fehlender/ungueltiger Wert -> bei require_cl 411/400
             (und _ABGEWIESEN), sonst "kein Body" (n=0)."""
-            _cl = self.headers.get("Content-Length", None)
+            _cl_all = self.headers.get_all("Content-Length")
+            if _cl_all:
+                _distinct = {str(x).strip() for x in _cl_all}
+                if len(_distinct) > 1:
+                    self._send(400, json.dumps(
+                        {"ok": False, "msg": "duplicate Content-Length"}),
+                        "application/json")
+                    return _ABGEWIESEN
+                _cl = _cl_all[0]
+            else:
+                _cl = None
             if _cl is None or str(_cl).strip() == "":
                 if require_cl:
                     self._send(411, json.dumps(
@@ -29533,16 +29543,19 @@ def make_handler(svc):
                     return _ABGEWIESEN
                 n = 0
             else:
-                try:
-                    n = int(str(_cl).strip())
-                except (TypeError, ValueError):
+                n = _ws.clamp_content_length(_cl, max_bytes)
+                if n is None:
                     if require_cl:
                         self._send(400, json.dumps(
                             {"ok": False, "msg": "invalid Content-Length"}),
                             "application/json")
                         return _ABGEWIESEN
                     n = 0
-                n = _ws.clamp_content_length(n, max_bytes)
+                if n < 0:
+                    self._send(400, json.dumps(
+                        {"ok": False, "msg": "invalid Content-Length"}),
+                        "application/json")
+                    return _ABGEWIESEN
             if n > int(max_bytes):
                 self._send(413, json.dumps(
                     {"ok": False, "msg": f"request body {n} bytes exceeds the "
@@ -29551,7 +29564,7 @@ def make_handler(svc):
                 return _ABGEWIESEN
             if n <= 0:
                 return b""
-            return self.rfile.read(n)       # n ist hier bewiesen <= max_bytes
+            return self.rfile.read(min(n, int(max_bytes)))
 
         def _body_json(self, max_bytes, default=_KEIN_DEFAULT, erwartet=None):
             """Body als JSON lesen -> geparstes JSON, `default` (nur wenn einer
@@ -29733,22 +29746,20 @@ def make_handler(svc):
                 return True
             qs = urllib.parse.parse_qs(roh.query)
             qtok = (qs.get("token") or [None])[0]
-            if qtok is not None:
+            if qtok is not None and self.command == "GET" and pfad == "/":
                 if _ws.token_gleich(qtok, erwartet):
-                    if self.command == "GET":
-                        ziel = pfad
-                        rest = [(k, v) for k, v in urllib.parse.parse_qsl(roh.query)
-                                if k != "token"]
-                        if rest:
-                            ziel += "?" + urllib.parse.urlencode(rest)
-                        self.send_response(302)
-                        self.send_header("Location", ziel or "/")
-                        self.send_header("Set-Cookie",
-                                         "suslik_token=" + erwartet +
-                                         "; Path=/; HttpOnly; SameSite=Lax")
-                        self.end_headers()
-                        return False
-                    return True
+                    ziel = pfad
+                    rest = [(k, v) for k, v in urllib.parse.parse_qsl(roh.query)
+                            if k != "token"]
+                    if rest:
+                        ziel += "?" + urllib.parse.urlencode(rest)
+                    self.send_response(302)
+                    self.send_header("Location", ziel or "/")
+                    self.send_header("Set-Cookie",
+                                     "suslik_token=" + erwartet +
+                                     "; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000")
+                    self.end_headers()
+                    return False
                 self._send(401, "<html><body><h1>401</h1><p>Unauthorized</p></body></html>",
                            "text/html; charset=utf-8")
                 return False

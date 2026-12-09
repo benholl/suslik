@@ -366,6 +366,7 @@ Optional. Default empty means no authentication (current behaviour). Set a
 non-empty secret in `verifyd.yaml` (`web_token: "..."`) or the container
 environment to require it for every HTTP route except `/health` (container
 healthchecks keep working). Clients may send `Authorization: Bearer <token>`
-or a cookie; visiting `/?token=<token>` sets the cookie and redirects. Tokens
+or a cookie; only `GET /?token=<token>` sets a 30-day HttpOnly/SameSite=Lax (no
+Secure) cookie and redirects, other routes use Bearer/cookie. Tokens
 are compared with `hmac.compare_digest`. Keep the value secret; it travels in
 plain text without TLS.
