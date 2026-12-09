@@ -232,9 +232,11 @@ def andere_soll_staende(kennung):
             # Entscheidungen sind geprueft), bekommt aber einen sprechenden Namen statt "".
             k = f[len("soll."):-len(".json")] or "soll.json (alt, ohne Backend)"
             try:
-                treffer[k] = json.load(open(os.path.join(ARCHIV, f)))
-            except Exception:
-                pass                                   # unlesbarer Altstand blockiert nicht
+                with open(os.path.join(ARCHIV, f), encoding="utf-8") as _sf:
+                    treffer[k] = json.load(_sf)
+            except Exception as _e:
+                print(f"skipped unreadable soll file {f}: {type(_e).__name__}: {_e}",
+                      file=sys.stderr)                                    # unlesbarer Altstand blockiert nicht
     return treffer
 
 
@@ -248,7 +250,8 @@ def main():
               "this suite verifies the author's frozen fixpoint clips and is skipped "
               "on installations without them. Nothing to do.")
         sys.exit(0)
-    ev = json.load(open(os.path.join(ARCHIV, "events.json")))
+    with open(os.path.join(ARCHIV, "events.json"), encoding="utf-8") as _ef:
+        ev = json.load(_ef)
     fixpunkte, fremde = ev["fixpunkte"], ev["fremde"]
     emb = Embedder()
     if modus == "--nach-enrollment":
@@ -308,7 +311,8 @@ def main():
               f"  rechnen numerisch minimal anders — gemessen 0.464 CPU/OpenVINO gegen 0.449 CUDA).\n"
               f"  Einmalig auf DIESER Maschine einfrieren:  abnahme.py soll")
         sys.exit(1)
-    soll = {e: w for e, w in json.load(open(SOLL)).items() if e != BACKEND_KEY}
+    with open(SOLL, encoding="utf-8") as _sf:
+        soll = {e: w for e, w in json.load(_sf).items() if e != BACKEND_KEY}
     fehler, neue_personen = vergleiche(ist, soll, fixpunkte, fremde, modus)
     if neue_personen:
         # Task #10 (28.07.): Personen, die NACH dem Einfrieren des Soll-Stands angelernt

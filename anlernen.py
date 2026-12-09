@@ -277,27 +277,28 @@ def _unbekannt_eids(tage):
     dp = os.path.join(DATA, "state", "deckung.jsonl")
     if not os.path.exists(dp):
         return out
-    for line in open(dp):
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            d = json.loads(line)
-        except Exception:
-            continue
-        if (d.get("ts") or 0) < grenze:
-            continue
-        if d.get("kategorie") not in ("fremd_verdacht", "unbekannt_schwach"):
-            continue
-        if d.get("faces_geprueft", d.get("faces") or 0) < 1:   # #42 Teil B: gefilterte Zahl, faces-Fallback
-            continue
-        eid = d["eid"]
-        clip = os.path.join(CLIPS, eid.replace("/", "_") + ".mp4")
-        if os.path.exists(clip):
-            _start, _ende = d.get("start") or 0, d.get("ende_ts") or 0
-            _len = float(_ende) - float(_start) if (_start and _ende) else 0.0
-            out.append((eid, d.get("camera", "?"), d.get("start") or d.get("ts"),
-                        round(_len, 1) if _len > 0 else 0.0))
+    with open(dp, encoding="utf-8") as _f:
+        for line in _f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                d = json.loads(line)
+            except Exception:
+                continue
+            if (d.get("ts") or 0) < grenze:
+                continue
+            if d.get("kategorie") not in ("fremd_verdacht", "unbekannt_schwach"):
+                continue
+            if d.get("faces_geprueft", d.get("faces") or 0) < 1:   # #42 Teil B: gefilterte Zahl, faces-Fallback
+                continue
+            eid = d["eid"]
+            clip = os.path.join(CLIPS, eid.replace("/", "_") + ".mp4")
+            if os.path.exists(clip):
+                _start, _ende = d.get("start") or 0, d.get("ende_ts") or 0
+                _len = float(_ende) - float(_start) if (_start and _ende) else 0.0
+                out.append((eid, d.get("camera", "?"), d.get("start") or d.get("ts"),
+                            round(_len, 1) if _len > 0 else 0.0))
     return out
 
 
@@ -1202,7 +1203,8 @@ VORSCHLAG_MAX_N = 20
 def lade_unbekannt_vorschlaege():
     if os.path.exists(VORS_PATH):
         try:
-            return [(d["a"], d["b"]) for d in json.load(open(VORS_PATH))]
+            with open(VORS_PATH, encoding="utf-8") as _f:
+                return [(d["a"], d["b"]) for d in json.load(_f)]
         except Exception:
             pass
     return []
@@ -1212,7 +1214,8 @@ def lade_verworfene_vorschlaege():
     """Vom User als 'Different' markierte Paare — als Menge ungeordneter Paare."""
     if os.path.exists(VERWORFEN_PATH):
         try:
-            return {frozenset((d["a"], d["b"])) for d in json.load(open(VERWORFEN_PATH))}
+            with open(VERWORFEN_PATH, encoding="utf-8") as _f:
+                return {frozenset((d["a"], d["b"])) for d in json.load(_f)}
         except Exception:
             pass
     return set()
@@ -1781,7 +1784,7 @@ def _pool_abzug_intern(mids):
     for mid in weg:
         try:
             os.remove(os.path.join(CROPS, mid + ".jpg"))
-        except FileNotFoundError:
+        except OSError:
             pass
     U = lade_unbekannte()
     # Bauplan analysen/bauplan_aehnlich.md Entscheid 25 (Fassung 8, W7 V6): eine Identitaet, an der noch gebundene Saetze
@@ -2606,10 +2609,11 @@ def pruefe_referenzen_lauf(person=None, **kw):
         _schreibe_json_atomar(QS_LAUF_PATH, {"fehler": f"{type(e).__name__}: {e}",
                                              "ts": round(time.time(), 1)})
         raise
-    try:
-        os.unlink(QS_LAUF_PATH)
-    except FileNotFoundError:
-        pass
+    finally:
+        try:
+            os.unlink(QS_LAUF_PATH)
+        except FileNotFoundError:
+            pass
     return erg
 
 
@@ -2718,7 +2722,8 @@ def lade_vorschlaege(person):
     if not os.path.exists(p):
         return None
     try:
-        return json.load(open(p))
+        with open(p, encoding="utf-8") as _f:
+            return json.load(_f)
     except Exception:
         return None
 
@@ -2745,12 +2750,18 @@ def vorschlaege_umbenennen(alt, neu, log=None):
                     f"— left untouched ({os.path.basename(z)})")
             return -1
         try:
-            d = json.load(open(q))
+            with open(q, encoding="utf-8") as _f:
+                d = json.load(_f)
         except Exception:
             d = None
         if isinstance(d, dict) and d.get("person") == alt:
             d["person"] = neu
             _schreibe_json_atomar(q, d)
+        try:
+            with open(q, "rb") as _f:
+                os.fsync(_f.fileno())
+        except OSError:
+            pass
         os.replace(q, z)
         return 1
 
@@ -3049,27 +3060,29 @@ def vorschlaege_person(person, tage=7.0, max_n=16,
         #    ODER ihr bestes Match ist (schwach erkannt, User 21.07.). Neueste zuerst.
         seen = set()
         eventliste = []
-        for line in (open(dp) if os.path.exists(dp) else []):
-            try:
-                d = json.loads(line)
-            except Exception:
-                continue
-            eid = d.get("eid")
-            if not eid or eid in seen or (d.get("ts") or 0) < grenze:
-                continue
-            # .225 (Lern-Bruecke): auf die Events EINES Durchgangs gescoped —
-            # dieselben Siebe, nur die Quelle ist der eine Pass.
-            if nur_eids is not None and eid not in nur_eids:
-                continue
-            if person not in (d.get("bestaetigt") or []):
-                ours = d.get("ours") or {}
-                if not ours:
-                    continue
-                top = max(ours, key=lambda p: (ours[p] or {}).get("max", 0) or 0)
-                if top != person:
-                    continue
-            seen.add(eid)
-            eventliste.append(d)
+        if os.path.exists(dp):
+            with open(dp, encoding="utf-8") as _f:
+                for line in _f:
+                    try:
+                        d = json.loads(line)
+                    except Exception:
+                        continue
+                    eid = d.get("eid")
+                    if not eid or eid in seen or (d.get("ts") or 0) < grenze:
+                        continue
+                    # .225 (Lern-Bruecke): auf die Events EINES Durchgangs gescoped —
+                    # dieselben Siebe, nur die Quelle ist der eine Pass.
+                    if nur_eids is not None and eid not in nur_eids:
+                        continue
+                    if person not in (d.get("bestaetigt") or []):
+                        ours = d.get("ours") or {}
+                        if not ours:
+                            continue
+                        top = max(ours, key=lambda p: (ours[p] or {}).get("max", 0) or 0)
+                        if top != person:
+                            continue
+                    seen.add(eid)
+                    eventliste.append(d)
         eventliste.sort(key=lambda d: -(d.get("start") or d.get("ts") or 0))   # neueste zuerst
         dg["events"] = len(eventliste)
         funde = _vorschlag_funde(person, eventliste, max_pruef, dg, _zaehl)
@@ -4177,7 +4190,8 @@ if __name__ == "__main__":
     elif a.cmd == "nachpruefen":
         # Ergebnis in DATEI statt stdout: insightface druckt beim Modell-Laden auf stdout,
         # der Aufrufer (verifyd.anlern_nachpruefung_starten) braucht einen sauberen Kanal.
-        faces = json.load(open(a.faces_json))
+        with open(a.faces_json, encoding="utf-8") as _ff:
+            faces = json.load(_ff)
         erg = nachpruefe_events(a.person, faces)
         _schreibe_json_atomar(a.faces_json + ".ergebnis",
                               {"schwelle": UNBEKANNT_MAX, "events": erg})

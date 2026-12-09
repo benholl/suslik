@@ -456,7 +456,7 @@ D1_IMPORT = "frigate-import"        # kam aus Frigate, dort inzwischen geloescht
 D1_EXPORT = "export"                # von uns unter DIESEM Namen geschickt, dort weg
 
 
-def abgleich():
+def abgleich(progress=None):
     """Vier-Klassen-Abgleich Master <-> Frigate (.137, User-Vorgabe 06.08.: "was
     haben wir in Frigate, was nicht, was koennen wir uebertragen und was nicht").
     diff() bleibt UNVERAENDERT daneben stehen (drei Rueckgaben, alte Aufrufer) —
@@ -509,10 +509,18 @@ def abgleich():
            # gegen die Verbraucher-Menge auseinander, exakt die K3-Klasse aus
            # dem .138-Panel-Befund.
            "vorrat_lokal": []}
+    _total = sum(len(personen.get(p, [])) for p in set(personen) | set(f))
+    _done = 0
     for p in sorted(set(personen) | set(f)):
         rids = sorted(personen.get(p, []))
         beide = 0
         for rid in rids:
+            _done += 1
+            if progress is not None:
+                try:
+                    progress(_done, _total, p)
+                except Exception:
+                    pass
             erg["gesamt"] += 1
             klasse, grund = _klasse(eintraege[rid], p, f)
             if klasse == "in_beiden":             # A: derselbe Name auf beiden Seiten
@@ -1049,6 +1057,8 @@ def cmd_export(dry, auch_extern=False, force=False, auswahl=None):
             tmp = BERICHT + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(bericht, f, ensure_ascii=False, indent=1)
+                f.flush()
+                os.fsync(f.fileno())
             os.replace(tmp, BERICHT)
         except Exception as e:                     # Review-SOLL: Schreibfehler darf
             print(f"  (Bericht nicht schreibbar: {e})", file=sys.stderr)
