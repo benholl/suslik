@@ -331,8 +331,15 @@ def body_image(cfg, bild_id):
     entry = _state(p, path)[0].get(bild_id)
     if entry is None or entry["ort"] != _b.PLACE_SOURCE:
         return None
+    # S3: realpath-Containment gegen das Schubladen-Verzeichnis, damit ein
+    # URL-abgeleiteter bild_id (oder ein Symlink im Ordner) nicht aus dem
+    # refquelle-Baum ausbrechen kann.
+    basis = os.path.realpath(drawer)
+    ziel = os.path.realpath(os.path.join(drawer, bild_id + PNG_SUFFIX))
+    if not (ziel == basis or ziel.startswith(basis + os.sep)):
+        return None
     try:
-        with open(os.path.join(drawer, bild_id + PNG_SUFFIX), "rb") as f:
+        with open(ziel, "rb") as f:
             return f.read()
     except FileNotFoundError:
         _b.report(p, bild_id, PNG_SUFFIX, "missing", "body image has a line but no file")
