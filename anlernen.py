@@ -2052,6 +2052,9 @@ def _normmass_geteilt():
     return _NORMMASS if _NORMMASS.ok else None
 
 
+_BILD_METRIKEN_CACHE = {}
+
+
 def bild_metriken(emb, img, mit_pose=False, mit_norm=False, mit_guete=False):
     """QS-Metriken eines Einzelbilds (det 320): (embedding|None, gesichts_kante_orig|None,
     sharp[, pose|None][, norm|None][, (fiqa_t|None, empf|None)]). kante = Gesichtsgroesse
@@ -2074,6 +2077,11 @@ def bild_metriken(emb, img, mit_pose=False, mit_norm=False, mit_guete=False):
     Sind die Guete-Modelle nicht da (Alt-Image ohne die ONNX-Dateien), kommt
     (None, None) zurueck — der Aufrufer sieht das an `guete.verfuegbar()` und
     schreibt „nicht messbar" statt „gemessen: nichts"."""
+    _modell = getattr(emb, "modell", None)
+    _key = (_modell, mit_pose, mit_norm, mit_guete, img.shape,
+            hash(img.tobytes()) if hasattr(img, "tobytes") else None)
+    if _key in _BILD_METRIKEN_CACHE:
+        return _BILD_METRIKEN_CACHE[_key]
     h, w = img.shape[:2]
     sh = float(cv2.Laplacian(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), cv2.CV_64F).var())
     scale = max(1.0, 224.0 / min(h, w))
@@ -2088,7 +2096,9 @@ def bild_metriken(emb, img, mit_pose=False, mit_norm=False, mit_guete=False):
             leer.append(None)
         if mit_guete:
             leer.append((None, None))
-        return tuple(leer)
+        _res = tuple(leer)
+        _BILD_METRIKEN_CACHE[_key] = _res
+        return _res
     fc = max(faces, key=lambda x: (x.bbox[2] - x.bbox[0]) * (x.bbox[3] - x.bbox[1]))
     x1, y1, x2, y2 = fc.bbox
     kante = round(min(x2 - x1, y2 - y1) / scale)
@@ -2133,7 +2143,9 @@ def bild_metriken(emb, img, mit_pose=False, mit_norm=False, mit_guete=False):
             except Exception:                 # noqa: BLE001
                 fiqa_v = empf_v = None        # halb gemessen zaehlt als nicht gemessen
         aus.append((fiqa_v, empf_v))
-    return tuple(aus)
+    _res = tuple(aus)
+    _BILD_METRIKEN_CACHE[_key] = _res
+    return _res
 
 
 def _qs_wert(eintrag, name):
@@ -3171,8 +3183,14 @@ def _vorschlag_funde(person, eventliste, max_pruef, dg, zaehl):
             continue
         # D3 (.30x): EXAKT dieselbe Wahl des Anzeigebilds wie die Auftritte-Seite
         # (auftritte._crop_url: sorted + [-1]), damit der Nutzer sieht, was gewaehlt wurde.
-        js = (sorted(f for f in os.listdir(ed) if f"_show_{person}_" in f) or
-              sorted(f for f in os.listdir(ed) if f"_best_{person}_NN" in f))
+        _show, _best = [], []
+        with os.scandir(ed) as _it:
+            for _e in _it:
+                if f"_show_{person}_" in _e.name:
+                    _show.append(_e.name)
+                elif f"_best_{person}_NN" in _e.name:
+                    _best.append(_e.name)
+        js = (sorted(_show) or sorted(_best))
         zeile = _hs.event_rows(ed)[1].get(person) or {}
         if not js or not zeile.get("ref_id"):
             ohne_satz += bool(js)
@@ -3475,18 +3493,36 @@ def _norm_lohnt(kante, sharp, norm_latte):
     return kante < REF_LATTE["min_kante"] or sharp < REF_LATTE["unscharf_max"]
 
 
+_NORM_NACHMESSEN_CACHE = {}
+
+
 def _norm_nachmessen(lauf_dir, rel, emb=None):
     """.314b: NUR die Feature-Norm eines Crops nachmessen (Detektion + Alignment
     wie bild_metriken, gleiche Skala wie die Ernte-Norm — gemessen Median 0,12
     Versatz). None, wenn die Detektion auf dem randlosen Crop scheitert (56 %
     der Faelle) oder die Datei fehlt: dann urteilt die Pixel-Latte."""
+    _modell = None
+    try:
+        if emb is not None:
+            _modell = getattr(emb, "modell", None)
+        if _modell is None:
+            _modell = aktuelles_modell()
+    except Exception:
+        _modell = None
+    key = (lauf_dir, rel, _modell)
+    if key in _NORM_NACHMESSEN_CACHE:
+        return _NORM_NACHMESSEN_CACHE[key]
     try:
         img = cv2.imread(os.path.join(lauf_dir, rel))
         if img is None:
+            _NORM_NACHMESSEN_CACHE[key] = None
             return None
         e = emb or _embedder_geteilt()
-        return bild_metriken(e, img, mit_norm=True)[3]
+        res = bild_metriken(e, img, mit_norm=True)[3]
+        _NORM_NACHMESSEN_CACHE[key] = res
+        return res
     except Exception:
+        _NORM_NACHMESSEN_CACHE[key] = None
         return None                       # Zusatz-Auskunft, nie Blocker
 
 
@@ -3685,15 +3721,22 @@ def gruppen_sichtung(satz, lauf_dir, emb=None,
                                      else ("ernte+norm" if _n is not None else "ernte")}, x))
             continue
         # Fallback (Alt-Mitglied ohne Ernte-Embedding): Crop-Nachmessung wie bis .313.
+        # L3: Ergebnis pro (lauf, bild) cachen, damit der cv2.imread-Fallback selten laeuft.
+        _fb_key = (lauf_dir, rel)
+        if _fb_key in _FALLBACK_CACHE:
+            bilder.append(_FALLBACK_CACHE[_fb_key])
+            continue
         img = cv2.imread(os.path.join(lauf_dir, rel))
         if img is None:
-            bilder.append({"datei": rel, "blick": blick, "kante": None,
-                           "sharp": 0.0, "emb": None,
-                           "grund": "crop not readable"})
+            _fb_res = {"datei": rel, "blick": blick, "kante": None,
+                       "sharp": 0.0, "emb": None,
+                       "grund": "crop not readable"}
+            _FALLBACK_CACHE[_fb_key] = _fb_res
+            bilder.append(_fb_res)
             continue
         emb = emb or _embedder_geteilt()
         v, kante, sh, norm = bild_metriken(emb, img, mit_norm=True)
-        bilder.append(_mk.uebernehmen({"datei": rel, "blick": blick, "kante": kante,
+        _fb_res = _mk.uebernehmen({"datei": rel, "blick": blick, "kante": kante,
                        "sharp": sh, "norm": norm, "struktur": None,
                        # Auch der Alt-Weg traegt die Luma, falls das Mitglied
                        # sie hat (die Crop-Nachmessung misst sie NICHT nach —
@@ -3705,7 +3748,9 @@ def gruppen_sichtung(satz, lauf_dir, emb=None,
                        "fiqa_t": x.get("fiqa_t"), "empf": x.get("empf"),
                        "emb": ([round(float(t), 5) for t in v]
                                if v is not None else None),
-                       "quelle": "crop"}, x))
+                       "quelle": "crop"}, x)
+        _FALLBACK_CACHE[_fb_key] = _fb_res
+        bilder.append(_fb_res)
     d = {"modell": modell, "gesamt": len(m), "wahl": SICHTUNG_WAHL,
          "bilder": bilder,
          "ts": round(time.time(), 1)}

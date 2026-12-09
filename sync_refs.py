@@ -41,6 +41,9 @@ DATA = os.environ.get("VERIFY_DATA_DIR") or os.path.join(HERE, "verify_data")   
 # Vertrag mit verifyd (.131): an DIESEM Marker erkennt der Dienst den
 # Frigate-Erkennung-aus-Fall und zeigt dem Nutzer den Schalt-Hinweis im UI —
 # nie ein zweites Literal streuen (QS-Ebenen-Regel).
+# Obergrenze fuer einen importierten Frigate-Crop (L2): groessere Dateien
+# werden abgebrochen statt ganz in den RAM geladen.
+IMPORT_MAX_BYTES = 15 * 1024 * 1024
 FR_AUS_MARKER = "face recognition is disabled"
 # .132: der Nutzer-Hinweis dazu — EINE Quelle, verifyd importiert ihn.
 FR_AUS_HINWEIS = ("Frigate refused: its face recognition is switched off. To "
@@ -647,10 +650,21 @@ def cmd_import(dry):
         try:
             with _fauth.oeffnen(f"{_frigate()}/clips/faces/{urllib.parse.quote(p)}/{urllib.parse.quote(datei)}",
                                 timeout=20) as r:          # 5e
-                data = r.read()
-            with open(ziel, "wb") as f:
-                f.write(data)
+                total_bytes = 0
+                with open(ziel, "wb") as f:
+                    while True:
+                        chunk = r.read(65536)
+                        if not chunk:
+                            break
+                        total_bytes += len(chunk)
+                        if total_bytes > IMPORT_MAX_BYTES:
+                            raise ValueError(f"file too large ({total_bytes} > {IMPORT_MAX_BYTES})")
+                        f.write(chunk)
         except Exception as e:
+            try:
+                os.remove(ziel)
+            except OSError:
+                pass
             # KEIN Tombstone: ein Timeout/500 ist transient, ein Tombstone waere permanent und
             # sperrte das Bild fuer alle kuenftigen Importe aus (lade_meta -> tomb). Nur zaehlen,
             # der naechste Lauf versucht es erneut.
@@ -1201,33 +1215,72 @@ def cmd_export(dry, auch_extern=False, force=False, auswahl=None):
              if bericht["abgelehnt_n"] else ""))
 
 
+def vorpruefer_freigeben():
+    """ONNX-Sessions des Vorpruefers freigeben (L5): export-only-Laeufe
+    sollen sie nicht fuer die Prozesslaufzeit behalten."""
+    global _VORPRUEFER
+    app = _VORPRUEFER
+    _VORPRUEFER = None
+    if app not in (None, "aus"):
+        try:
+            for _m in getattr(app, "models", {}).values():
+                _s = getattr(_m, "session", None)
+                if _s is not None:
+                    _closer = getattr(_s, "close", None) or getattr(_s, "end_profiling", None)
+                    if callable(_closer):
+                        try:
+                            _closer()
+                        except Exception:
+                            pass
+                    try:
+                        _m.session = None
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+    try:
+        del app
+    except Exception:
+        pass
+
+
+try:
+    import atexit as _atexit
+    _atexit.register(vorpruefer_freigeben)
+except Exception:
+    pass
+
+
 if __name__ == "__main__":
     import urllib.parse
     modus = sys.argv[1] if len(sys.argv) > 1 else "status"
     dry = "--dry-run" in sys.argv
-    if modus == "status":
-        cmd_status()
-    elif modus == "import":
-        cmd_import(dry)
-    elif modus == "export":
-        # .133: die Auswahl kommt als DATEI, nie als argv — hunderte Paare
-        # [Person, ref_id] (seit E3b-3a, Laufprotokoll I3) sprengen jede
-        # Kommandozeile (und der Dienst muesste sie quoten). Fehlt/kaputt =
-        # Klartext-Stopp, nie ein nackter Traceback.
-        _aus = None
-        _apfad = next((a.split("=", 1)[1] for a in sys.argv[2:]
-                       if a.startswith("--auswahl=")), "")
-        if _apfad:
-            try:
-                with open(_apfad, encoding="utf-8") as _af:
-                    _aus = [(str(x[0]), str(x[1])) for x in json.load(_af) if len(x) >= 2]
-            except Exception as _e:
-                print(f"EXPORT-STOPP: selection file unusable ({_apfad}): "
-                      f"{type(_e).__name__}: {_e}", file=sys.stderr)
-                sys.exit(1)
-        cmd_export(dry, auch_extern="--auch-extern-geloeschte" in sys.argv,
-                   force="--force" in sys.argv, auswahl=_aus)
-    elif modus == "vorpruefung":
-        cmd_vorpruefung()
-    else:
-        print(__doc__)
+    try:
+        if modus == "status":
+            cmd_status()
+        elif modus == "import":
+            cmd_import(dry)
+        elif modus == "export":
+            # .133: die Auswahl kommt als DATEI, nie als argv — hunderte Paare
+            # [Person, ref_id] (seit E3b-3a, Laufprotokoll I3) sprengen jede
+            # Kommandozeile (und der Dienst muesste sie quoten). Fehlt/kaputt =
+            # Klartext-Stopp, nie ein nackter Traceback.
+            _aus = None
+            _apfad = next((a.split("=", 1)[1] for a in sys.argv[2:]
+                           if a.startswith("--auswahl=")), "")
+            if _apfad:
+                try:
+                    with open(_apfad, encoding="utf-8") as _af:
+                        _aus = [(str(x[0]), str(x[1])) for x in json.load(_af) if len(x) >= 2]
+                except Exception as _e:
+                    print(f"EXPORT-STOPP: selection file unusable ({_apfad}): "
+                          f"{type(_e).__name__}: {_e}", file=sys.stderr)
+                    sys.exit(1)
+            cmd_export(dry, auch_extern="--auch-extern-geloeschte" in sys.argv,
+                       force="--force" in sys.argv, auswahl=_aus)
+        elif modus == "vorpruefung":
+            cmd_vorpruefung()
+        else:
+            print(__doc__)
+    finally:
+        vorpruefer_freigeben()
