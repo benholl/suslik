@@ -329,4 +329,3 @@ clear_discovery = unpublish_discovery
 unpublish = unpublish_discovery
 configure_last_will = set_last_will
 apply_will = set_last_will
-will_topic = availability_topic
