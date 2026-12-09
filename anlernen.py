@@ -136,6 +136,11 @@ KAT_LATTEN_ZULAUF = _latte_aus_env("VERIFY_KAT_LATTEN")
 # echte Cluster liegen >=0.55, Fehl-Merges verschiedener Personen bei 0.45-0.48; 0.50 trennt sie,
 # haelt aber die Crew (16) ganz (0.55 zerlegte sie schon). Gegenseitiges Clustering war unnoetig.
 SIM_DEFAULT = 0.50
+# Obergrenze fuer clustere(): n*n float64-SUM-Matrix = 8*n^2 Bytes.
+# Bei groesserem Pool wuerde die Matrix den RAM sprengen (L1). Aufrufer muessen
+# den Pool vorher verkleinern oder in Batches clustern.
+CLUSTER_MAX_N = 2000
+_FALLBACK_CACHE = {}
 
 
 # ---------------------------------------------------------------- Hilfen (aus analyze.py)
@@ -1054,6 +1059,10 @@ def clustere(gesichter=None, sim=SIM_DEFAULT):
     G = gesichter if gesichter is not None else pool_mit_fingerabdruck()[0]
     if not G:
         return []
+    if len(G) > CLUSTER_MAX_N:
+        print(f"clustere: pool too large ({len(G)} > {CLUSTER_MAX_N}) — refusing to allocate matrix",
+              file=sys.stderr)
+        raise ValueError(f"clustere: pool size {len(G)} exceeds CLUSTER_MAX_N={CLUSTER_MAX_N}")
     M = np.asarray([g["emb"] for g in G], dtype=np.float32)
     kaputt_ix = [i for i in range(len(G)) if not np.all(np.isfinite(M[i]))]
     if kaputt_ix:
