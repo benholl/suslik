@@ -32,6 +32,7 @@ from core import registry as _reg                     # Dateinamen-Vertrag (Issu
 from core import registry as _registry                # noqa: F401 (s. oben)
 from core import kette as _kette                      # Modulumbau R2: die Erkennungskette (Default-Kette)
 from core import melden as _melden                    # Modulumbau R3: die Meldewege (Live-Andock-API)
+from core import statistik as _statistik_mod           # Wave 4: rollende Erkennungs-Statistik (MQTT)
 from core import frames as _frames                    # .287: Clip-Debug [clipdbg] (Senke + Direkt-Zeilen; leichtgewichtig, kein cv2)
 from core import frigate_auth as _fauth                # 5e: DER eine Frigate-HTTP-Griff (Kennung immer, Login optional)
 from core import web_sicherheit as _ws                 # Wave 2 (S1/S2/S4/S5): Auth-Gate, CL-Clamp, Pfad-Containment
@@ -25941,6 +25942,17 @@ class Service:
             if not nachhol:
                 self.publish_erkennung(entry)     # kein Live-Echo fuer alte Ereignisse
                 _m7.append(("mqtt", time.monotonic()))
+                # Wave 4: rollende Erkennungs-Statistik (MQTT), gated auf mqtt.statistik
+                if (self.cfg.get("mqtt") or {}).get("statistik"):
+                    try:
+                        if not hasattr(self, "_statistik"):
+                            self._statistik = _statistik_mod.Statistik()
+                        self._statistik.add(entry)
+                        if self._statistik.due(time.time()):
+                            _melden.publish_statistik(self.cfg, self.pub, self.log,
+                                                      self._statistik.snapshot(time.time()))
+                    except Exception as e:   # noqa: BLE001
+                        self.log.debug(f"statistik publish failed: {e}")
                 # Stufe KW5 (Bauplan analysen/bauplan_koerperweg_neu.md Punkt 1):
                 # die Koerper-Abfrage im eigenen Koerper-Prozess, nur wenn die
                 # Schublade ein gueltiges Bild hat und die Person der Spur

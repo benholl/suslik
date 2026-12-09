@@ -15,6 +15,7 @@ mqtt:                    # credentials live in .env
   port: 1883
   user: ${FRIGATE_MQTT_USER}
   password: ${FRIGATE_MQTT_PASSWORD}
+  statistik: false   # publish aggregate recognition stats to <prefix>/statistik (retained); default off
 
 # Zone filter: events that entered none of the listed zones are skipped — UNLESS Frigate assigned
 # a sub_label (those are always verified). Cameras without an entry: all their events are analyzed.

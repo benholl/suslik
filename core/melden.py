@@ -517,6 +517,17 @@ def publisher_starten(cfg, log, *, pub_setzen, pub_holen, processed_len, hb_setz
         log.error(f"MQTT publisher not available: {e}")
 
 
+def publish_statistik(cfg, pub, log, snapshot):
+    """Aggregierte Erkennungs-Statistik auf <praefix>/statistik (retained)."""
+    t = topic(cfg, "statistik")
+    if mqtt_pub(pub, log, t, json.dumps(snapshot, ensure_ascii=False), retain=True):
+        if log is not None:
+            try:
+                log.debug(f"MQTT {t} -> events={snapshot.get('events')}")
+            except Exception:
+                pass
+
+
 def publish_erkennung(cfg, pub, log, debug, entry):
     """Das Erkennungs-Urteil eines Events auf <praefix>/erkennung (an diesem Topic
     haengen HA-Automationen — Schluessel nur additiv aendern)."""

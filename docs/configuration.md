@@ -291,6 +291,8 @@ These are the settings most people touch (all set via the wizard/UI; names shown
   until you switch it off. `pruef.log` rotates like `suslik.log` and is part of
   `/log/suslik-logs.tar.gz` and of the support area `/support/logs`.
 
+- **`mqtt.statistik`** (nested under `mqtt`, default `false`) — when `true` and `mqtt_publish` is on, suslik publishes a retained JSON snapshot of rolling 24 h recognition statistics to `<prefix>/statistik` (default `verifyd/statistik`) after each recognition event, throttled to at most once per 60 s or every 10 events. Payload contract: `docs/mqtt-statistik.md`. Off by default: no new publishes. Tolerant consumers must handle missing keys.
+
 ## Environment variables
 
 Set these on the container (compose `environment:` / `env_file:`, or `docker run -e`):
