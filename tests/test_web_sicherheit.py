@@ -78,6 +78,15 @@ class TestContainment(unittest.TestCase):
             os.makedirs(base)
             self.assertFalse(ws.pfad_eingeschlossen(base, base + "/%2e%2e/secret.txt"))
 
+    def test_base_with_percent_contained(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = os.path.join(d, "100%data")
+            os.makedirs(base)
+            target = os.path.join(base, "a.txt")
+            with open(target, "w") as f:
+                f.write("x")
+            self.assertTrue(ws.pfad_eingeschlossen(base, target))
+
 
 class TestToken(unittest.TestCase):
     def test_empty_expected_allows(self):

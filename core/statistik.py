@@ -26,6 +26,7 @@ ist sofort faellig (kein vorheriger Zeitpunkt).
 
 Keine Bilder, Pfade oder PII ueber Identitaets-Namen hinaus.
 """
+import threading
 import time
 from datetime import datetime, timezone
 
@@ -73,13 +74,19 @@ def _epoch(wert):
 
 def _extract_ts(urteil, fallback):
     if not isinstance(urteil, dict):
-        return float(fallback)
+        try:
+            return float(fallback)
+        except (TypeError, ValueError):
+            return time.time()
     for key in ("start", "ts", "event_ts", "zeit", "timestamp", "start_ts"):
         v = urteil.get(key)
         e = _epoch(v)
         if e is not None:
             return e
-    return float(fallback)
+    try:
+        return float(fallback)
+    except (TypeError, ValueError):
+        return time.time()
 
 
 class Statistik:
@@ -93,6 +100,7 @@ class Statistik:
         self._events = []
         self._last_publish = None
         self._since = 0
+        self._lock = threading.RLock()
         if now is not None:
             # Test-Hilfe: Zeitpunkt des letzten Publishes vorseeden
             ep = _epoch(now)
@@ -107,6 +115,8 @@ class Statistik:
         best = u.get("bestaetigt")
         if best is None:
             best = []
+        if isinstance(best, str):
+            best = [best]
         try:
             best = list(best)
         except TypeError:
@@ -121,22 +131,25 @@ class Statistik:
             "ours": ours,
             "kategorie": u.get("kategorie"),
         }
-        self._events.append(rec)
-        self._since += 1
-        self.prune(ep)
+        with self._lock:
+            self._events.append(rec)
+            self.prune(ep)
+            if any(e is rec for e in self._events):
+                self._since += 1
         return rec
 
     def prune(self, now=None):
-        if now is None:
-            now = time.time()
-        ep = _epoch(now)
-        if ep is None:
-            ep = float(now)
-        cutoff = float(ep) - self.window_hours * 3600.0
-        self._events = [e for e in self._events if float(e["ts"]) >= cutoff]
+        with self._lock:
+            if now is None:
+                now = time.time()
+            ep = _epoch(now)
+            if ep is None:
+                ep = float(now)
+            cutoff = float(ep) - self.window_hours * 3600.0
+            self._events = [e for e in self._events if float(e["ts"]) >= cutoff]
 
     # --- Snapshot ---
-    def snapshot(self, now=None):
+    def _snapshot_impl(self, now=None):
         if now is None:
             now = time.time()
         ep = _epoch(now)
@@ -156,6 +169,8 @@ class Statistik:
             if 0 <= dt.hour < 24:
                 by_hour[dt.hour] += 1
             best = e.get("bestaetigt") or []
+            if isinstance(best, str):
+                best = [best]
             if not best:
                 unknown += 1
             else:
@@ -194,22 +209,27 @@ class Statistik:
             "conf_buckets": buckets,
         }
 
+    def snapshot(self, now=None):
+        with self._lock:
+            return self._snapshot_impl(now)
+
     # --- Throttle ---
     def due(self, now=None):
-        if now is None:
-            now = time.time()
-        ep = _epoch(now)
-        if ep is None:
-            ep = float(now)
-        if self._last_publish is None:
-            faellig = True
-        else:
-            faellig = ((ep - self._last_publish) >= self.throttle_seconds
-                       or self._since >= self.throttle_events)
-        if faellig:
-            self._last_publish = float(ep)
-            self._since = 0
-        return bool(faellig)
+        with self._lock:
+            if now is None:
+                now = time.time()
+            ep = _epoch(now)
+            if ep is None:
+                ep = float(now)
+            if self._last_publish is None:
+                faellig = True
+            else:
+                faellig = ((ep - self._last_publish) >= self.throttle_seconds
+                           or self._since >= self.throttle_events)
+            if faellig:
+                self._last_publish = float(ep)
+                self._since = 0
+            return bool(faellig)
 
     # Aliasse / Test-Hilfen
     def faellig(self, now=None):
@@ -231,13 +251,14 @@ class Statistik:
         return self.due(now)
 
     def mark_published(self, now=None):
-        if now is None:
-            now = time.time()
-        ep = _epoch(now)
-        if ep is None:
-            ep = float(now)
-        self._last_publish = float(ep)
-        self._since = 0
+        with self._lock:
+            if now is None:
+                now = time.time()
+            ep = _epoch(now)
+            if ep is None:
+                ep = float(now)
+            self._last_publish = float(ep)
+            self._since = 0
 
 
 # Aliasse fuer Klassen-Namen (Tests/Importe)

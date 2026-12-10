@@ -52,8 +52,16 @@ def content_length_ok(value):
 def pfad_eingeschlossen(basis, ziel):
     """True, wenn realpath(ziel) unterhalb von realpath(basis) liegt."""
     try:
-        b = os.path.realpath(urllib.parse.unquote(str(basis)))
-        z = os.path.realpath(urllib.parse.unquote(str(ziel)))
+        basis_str = str(basis)
+        ziel_str = str(ziel)
+        b = os.path.realpath(basis_str)
+        # Nur den Teil hinter dem Basis-Pfad dekodieren, damit ein '%' im
+        # Basis-Pfad nicht verfaelscht wird (B4); Traversal-Erkennung bleibt.
+        if ziel_str.startswith(basis_str):
+            ziel_dec = basis_str + urllib.parse.unquote(ziel_str[len(basis_str):])
+        else:
+            ziel_dec = urllib.parse.unquote(ziel_str)
+        z = os.path.realpath(ziel_dec)
     except (OSError, ValueError, TypeError):
         return False
     if z == b:

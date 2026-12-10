@@ -8821,6 +8821,11 @@ class Service:
         # uebersprungen statt wieder eingereiht.
         self._haenger_versuche = {}
         self.pub = None                           # MQTT-Publisher (AP2), Setup via start_publisher()
+        # Wave 4: rollende Erkennungs-Statistik (MQTT), einmalig beim Start (B1)
+        if (self.cfg.get("mqtt") or {}).get("statistik"):
+            self._statistik = _statistik_mod.Statistik()
+        else:
+            self._statistik = None
         # Pass-MQTT: Timer und Merker NUR im Speicher — beim Start laeuft kein
         # Timer, ein Neustart meldet also keine "final"-Flut alter Durchgaenge.
         try:
@@ -15904,11 +15909,29 @@ class Service:
         """Worker beenden+wait — VOR execv (neustart) und am --once-Ende. Sonst liefe eine
         Waise parallel zum frischen Boot in dessen Startup-Benchmark (Exit-139-Bootfenster).
         P1: personwork wird im selben Zug gestoppt (gleiche Waisen-Klasse)."""
+        if getattr(self, "_worker_gestoppt", False):
+            return
+        self._worker_gestoppt = True
         for obj in self._alle_worker():               # E2: auch die Plaetze 2..N
             try:
                 obj.stop()
             except Exception:
                 pass
+
+    def worker_stoppen_atexit(self):
+        """Begrenzter atexit-Pfad: wartet mit Frist, faellt dann auf hart_stoppen zurueck."""
+        if getattr(self, "_worker_gestoppt", False):
+            return
+        self._worker_gestoppt = True
+        ok = True
+        for obj in self._alle_worker():
+            try:
+                if not obj.stop(frist_s=10.0):
+                    ok = False
+            except Exception:
+                ok = False
+        if not ok:
+            self.worker_hart_stoppen(quelle="atexit")
 
     def worker_hart_stoppen(self, quelle="the restart clamp"):
         """Beide Worker SOFORT schiessen, ohne auf ihren Job-Lock zu warten
@@ -26020,10 +26043,8 @@ class Service:
                 self.publish_erkennung(entry)     # kein Live-Echo fuer alte Ereignisse
                 _m7.append(("mqtt", time.monotonic()))
                 # Wave 4: rollende Erkennungs-Statistik (MQTT), gated auf mqtt.statistik
-                if (self.cfg.get("mqtt") or {}).get("statistik"):
+                if self._statistik is not None:
                     try:
-                        if not hasattr(self, "_statistik"):
-                            self._statistik = _statistik_mod.Statistik()
                         self._statistik.add(entry)
                         if self._statistik.due(time.time()):
                             _melden.publish_statistik(self.cfg, self.pub, self.log,
@@ -37468,7 +37489,7 @@ def main():
     svc = Service(cfg, dry_alert=a.dry_alert)
     svc.config_pfad = a.config
     # M2: worker child must not survive container stop/restart as an orphan.
-    atexit.register(svc.worker_stoppen)
+    atexit.register(svc.worker_stoppen_atexit)
     def _start(_name, _fn):
         try:
             _fn()

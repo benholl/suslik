@@ -175,3 +175,34 @@ class TestErkennungUnchanged(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestStringBestaetigt(unittest.TestCase):
+    def test_string_name_not_split(self):
+        s = _stat.Statistik()
+        t0 = 1000.0
+        ev = {"eid": "e1", "camera": "cam1", "ts": t0, "start": t0,
+              "kategorie": "erkannt", "bestaetigt": "Emily", "ours": {}}
+        s.add(ev, now=t0)
+        snap = s.snapshot(t0)
+        self.assertEqual(snap["by_person"], {"Emily": 1})
+        self.assertEqual(snap["events"], 1)
+        self.assertEqual(snap["unknown"], 0)
+
+
+class TestThreadSafety(unittest.TestCase):
+    def test_concurrent_adds_exact_totals(self):
+        import threading
+        s = _stat.Statistik()
+        t0 = 1000.0
+        N = 200
+        def worker(i):
+            s.add(_event(t0 + i, bestaetigt=["p"], camera="c"), now=t0 + i)
+        ts = [threading.Thread(target=worker, args=(i,)) for i in range(N)]
+        for t in ts:
+            t.start()
+        for t in ts:
+            t.join()
+        snap = s.snapshot(t0 + 200)
+        self.assertEqual(snap["events"], N)
+        self.assertEqual(snap["by_person"].get("p"), N)

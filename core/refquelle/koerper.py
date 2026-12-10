@@ -339,11 +339,29 @@ def body_image(cfg, bild_id):
     if not (ziel == basis or ziel.startswith(basis + os.sep)):
         return None
     try:
-        with open(ziel, "rb") as f:
+        target_st = os.stat(ziel)
+    except OSError:
+        return None
+    fd = -1
+    try:
+        fd = os.open(ziel, os.O_RDONLY | os.O_NOFOLLOW)
+        fd_st = os.fstat(fd)
+        if (fd_st.st_dev, fd_st.st_ino) != (target_st.st_dev, target_st.st_ino):
+            return None
+        with os.fdopen(fd, "rb") as f:
+            fd = -1
             return f.read()
     except FileNotFoundError:
         _b.report(p, bild_id, PNG_SUFFIX, "missing", "body image has a line but no file")
         return None
+    except OSError:
+        return None
+    finally:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
 
 
 def body_remove(cfg, bild_id, grund):
