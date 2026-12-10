@@ -141,6 +141,7 @@ SIM_DEFAULT = 0.50
 # den Pool vorher verkleinern oder in Batches clustern.
 CLUSTER_MAX_N = 2000
 _FALLBACK_CACHE = {}
+_CACHE_LOCK = threading.Lock()
 
 
 # ---------------------------------------------------------------- Hilfen (aus analyze.py)
@@ -1777,6 +1778,7 @@ def _pool_abzug_intern(mids):
     die Statuszeile verworfen, wenn er nicht Referenz geworden ist; geloescht wird kein
     Satz. Den Ausschnitt unter learn/crops/ gibt es nur noch fuer Zeilen vor dieser Version."""
     weg = set(mids)
+    from core import logbuch as _lb
     alle = lade_gesichter()
     G = [g for g in alle if g["id"] not in weg]
     _schreibe_jsonl_atomar(GES_PATH, G)                     # atomar + gelockt (Review 21.07.)
@@ -1786,6 +1788,8 @@ def _pool_abzug_intern(mids):
             os.remove(os.path.join(CROPS, mid + ".jpg"))
         except FileNotFoundError:
             pass
+        except OSError as e:
+            _lb.logger(__name__).error(f"crop delete failed {os.path.join(CROPS, mid + '.jpg')}: {e}")
     U = lade_unbekannte()
     # Bauplan analysen/bauplan_aehnlich.md Entscheid 25 (Fassung 8, W7 V6): eine Identitaet, an der noch gebundene Saetze
     # haengen, bleibt stehen, auch wenn ihre Liste members leergezogen wird (so verschwindet kein Sammelbecken).
@@ -2089,8 +2093,9 @@ def bild_metriken(emb, img, mit_pose=False, mit_norm=False, mit_guete=False):
     _modell = getattr(emb, "modell", None)
     _key = (_modell, mit_pose, mit_norm, mit_guete, img.shape,
             hash(img.tobytes()) if hasattr(img, "tobytes") else None)
-    if _key in _BILD_METRIKEN_CACHE:
-        return _BILD_METRIKEN_CACHE[_key]
+    with _CACHE_LOCK:
+        if _key in _BILD_METRIKEN_CACHE:
+            return _BILD_METRIKEN_CACHE[_key]
     h, w = img.shape[:2]
     sh = float(cv2.Laplacian(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), cv2.CV_64F).var())
     scale = max(1.0, 224.0 / min(h, w))
@@ -2106,8 +2111,9 @@ def bild_metriken(emb, img, mit_pose=False, mit_norm=False, mit_guete=False):
         if mit_guete:
             leer.append((None, None))
         _res = tuple(leer)
-        _BILD_METRIKEN_CACHE[_key] = _res
-        _cache_cap(_BILD_METRIKEN_CACHE)
+        with _CACHE_LOCK:
+            _BILD_METRIKEN_CACHE[_key] = _res
+            _cache_cap(_BILD_METRIKEN_CACHE)
         return _res
     fc = max(faces, key=lambda x: (x.bbox[2] - x.bbox[0]) * (x.bbox[3] - x.bbox[1]))
     x1, y1, x2, y2 = fc.bbox
@@ -2154,8 +2160,9 @@ def bild_metriken(emb, img, mit_pose=False, mit_norm=False, mit_guete=False):
                 fiqa_v = empf_v = None        # halb gemessen zaehlt als nicht gemessen
         aus.append((fiqa_v, empf_v))
     _res = tuple(aus)
-    _BILD_METRIKEN_CACHE[_key] = _res
-    _cache_cap(_BILD_METRIKEN_CACHE)
+    with _CACHE_LOCK:
+        _BILD_METRIKEN_CACHE[_key] = _res
+        _cache_cap(_BILD_METRIKEN_CACHE)
     return _res
 
 
@@ -3535,22 +3542,26 @@ def _norm_nachmessen(lauf_dir, rel, emb=None):
     except OSError:
         _mtime = None
     key = (lauf_dir, rel, _modell, _mtime)
-    if key in _NORM_NACHMESSEN_CACHE:
-        return _NORM_NACHMESSEN_CACHE[key]
+    with _CACHE_LOCK:
+        if key in _NORM_NACHMESSEN_CACHE:
+            return _NORM_NACHMESSEN_CACHE[key]
     try:
         img = cv2.imread(os.path.join(lauf_dir, rel))
         if img is None:
-            _NORM_NACHMESSEN_CACHE[key] = None
-            _cache_cap(_NORM_NACHMESSEN_CACHE)
+            with _CACHE_LOCK:
+                _NORM_NACHMESSEN_CACHE[key] = None
+                _cache_cap(_NORM_NACHMESSEN_CACHE)
             return None
         e = emb or _embedder_geteilt()
         res = bild_metriken(e, img, mit_norm=True)[3]
-        _NORM_NACHMESSEN_CACHE[key] = res
-        _cache_cap(_NORM_NACHMESSEN_CACHE)
+        with _CACHE_LOCK:
+            _NORM_NACHMESSEN_CACHE[key] = res
+            _cache_cap(_NORM_NACHMESSEN_CACHE)
         return res
     except Exception:
-        _NORM_NACHMESSEN_CACHE[key] = None
-        _cache_cap(_NORM_NACHMESSEN_CACHE)
+        with _CACHE_LOCK:
+            _NORM_NACHMESSEN_CACHE[key] = None
+            _cache_cap(_NORM_NACHMESSEN_CACHE)
         return None                       # Zusatz-Auskunft, nie Blocker
 
 
@@ -3755,16 +3766,20 @@ def gruppen_sichtung(satz, lauf_dir, emb=None,
         except OSError:
             _fb_mtime = None
         _fb_key = (lauf_dir, rel, _fb_mtime)
-        if _fb_key in _FALLBACK_CACHE:
-            bilder.append(dict(_FALLBACK_CACHE[_fb_key]))
+        with _CACHE_LOCK:
+            _fb_hit = _fb_key in _FALLBACK_CACHE
+            _fb_val = _FALLBACK_CACHE.get(_fb_key) if _fb_hit else None
+        if _fb_hit:
+            bilder.append(dict(_fb_val))
             continue
         img = cv2.imread(os.path.join(lauf_dir, rel))
         if img is None:
             _fb_res = {"datei": rel, "blick": blick, "kante": None,
                        "sharp": 0.0, "emb": None,
                        "grund": "crop not readable"}
-            _FALLBACK_CACHE[_fb_key] = _fb_res
-            _cache_cap(_FALLBACK_CACHE)
+            with _CACHE_LOCK:
+                _FALLBACK_CACHE[_fb_key] = _fb_res
+                _cache_cap(_FALLBACK_CACHE)
             bilder.append(dict(_fb_res))
             continue
         emb = emb or _embedder_geteilt()
@@ -3782,8 +3797,9 @@ def gruppen_sichtung(satz, lauf_dir, emb=None,
                        "emb": ([round(float(t), 5) for t in v]
                                if v is not None else None),
                        "quelle": "crop"}, x)
-        _FALLBACK_CACHE[_fb_key] = _fb_res
-        _cache_cap(_FALLBACK_CACHE)
+        with _CACHE_LOCK:
+            _FALLBACK_CACHE[_fb_key] = _fb_res
+            _cache_cap(_FALLBACK_CACHE)
         bilder.append(dict(_fb_res))
     d = {"modell": modell, "gesamt": len(m), "wahl": SICHTUNG_WAHL,
          "bilder": bilder,

@@ -340,6 +340,9 @@ def body_image(cfg, bild_id):
         return None
     try:
         target_st = os.stat(ziel)
+    except FileNotFoundError:
+        _b.report(p, bild_id, PNG_SUFFIX, "missing", "body image has a line but no file")
+        return None
     except OSError:
         return None
     fd = -1

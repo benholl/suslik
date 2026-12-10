@@ -3980,9 +3980,22 @@ class WorkerProzess:
         except Exception:
             pass
 
-    def stop(self):
-        with self.lock:
+    def stop(self, frist_s=None):
+        # Spiegelbild von WorkerDienst.stop: ohne Frist wartet der Griff wie bisher
+        # unbegrenzt; mit Frist gibt er False zurueck, statt sich hinter einem
+        # haengenden Job anzustellen (atexit-Pfad). No-arg-Aufrufer bleiben
+        # unveraendert.
+        if frist_s is None:
+            with self.lock:
+                self._stop()
+            return True
+        if not self.lock.acquire(timeout=float(frist_s)):
+            return False
+        try:
             self._stop()
+        finally:
+            self.lock.release()
+        return True
 
     def kill_hart(self, grund="restart deadlock", quelle="verifyd"):
         """Den laufenden Job-Prozess SOFORT schiessen, OHNE auf self.lock zu
@@ -8822,6 +8835,7 @@ class Service:
         self._haenger_versuche = {}
         self.pub = None                           # MQTT-Publisher (AP2), Setup via start_publisher()
         # Wave 4: rollende Erkennungs-Statistik (MQTT), einmalig beim Start (B1)
+        self._statistik_lock = threading.Lock()
         if (self.cfg.get("mqtt") or {}).get("statistik"):
             self._statistik = _statistik_mod.Statistik()
         else:
@@ -8994,6 +9008,24 @@ class Service:
         # .173 Auto-Default (User-Go 10.08.): Erst-Boot-Entscheid HIER im __init__ —
         # vor Publisher/Trigger/Web, es kann noch kein Event verarbeitet worden sein.
         self._kette_auto_default()
+
+    def _statistik_sicherstellen(self):
+        """Lazy: erzeugt self._statistik, wenn mqtt.statistik jetzt an ist;
+        schaltet bei Toggle-off auf None (dann wird nichts veroeffentlicht)."""
+        try:
+            enabled = bool(((self.cfg.get("mqtt") or {}) if isinstance(self.cfg, dict) else {}).get("statistik"))
+        except Exception:  # noqa: BLE001
+            enabled = False
+        if not enabled:
+            with self._statistik_lock:
+                self._statistik = None
+            return None
+        if getattr(self, "_statistik", None) is not None:
+            return self._statistik
+        with self._statistik_lock:
+            if self._statistik is None and bool(((self.cfg.get("mqtt") or {}) if isinstance(self.cfg, dict) else {}).get("statistik")):
+                self._statistik = _statistik_mod.Statistik()
+        return self._statistik
 
     def _load_processed(self):
         done = set()
@@ -26051,7 +26083,8 @@ class Service:
                 self.publish_erkennung(entry)     # kein Live-Echo fuer alte Ereignisse
                 _m7.append(("mqtt", time.monotonic()))
                 # Wave 4: rollende Erkennungs-Statistik (MQTT), gated auf mqtt.statistik
-                if self._statistik is not None:
+                # (runtime toggle: lazy create when enabled, nothing when disabled)
+                if self._statistik_sicherstellen() is not None:
                     try:
                         self._statistik.add(entry)
                         if self._statistik.due(time.time()):

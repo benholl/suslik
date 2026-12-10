@@ -4949,10 +4949,6 @@ class Dienst:
             time.sleep(0.2)
         # M10: offene Jobs nach der Frist = haengende (Inferenz blockiert).
         # Kennungen protokollieren, dann hart beenden statt auf Threads zu warten.
-        gestrandet = self.offene_jobs()
-        if gestrandet:
-            _log.error(f"beenden: deadline exceeded, {len(gestrandet)} job(s) stranded: "
-                       f"{[getattr(l, 'id', '?') for l in gestrandet]}")
         for _ in self._arbeiter:
             try:
                 self.schlange.put(None, timeout=1)
@@ -4967,7 +4963,26 @@ class Dienst:
             t.join(timeout=max(0.1, min(1.0, ende - time.monotonic() + 0.1)))
         self.frist.__exit__()
         self.speicher.__exit__()
+        # Recompute AFTER the joins: a job may have finished in that window.
+        gestrandet = self.offene_jobs()
         if gestrandet:
+            _log.error(f"beenden: deadline exceeded, {len(gestrandet)} job(s) stranded: "
+                       f"{[getattr(l, 'id', '?') for l in gestrandet]}")
+            # atexit cleanup audited: nothing in this path depends on atexit
+            # handlers; os._exit skips them by design. Flush std streams and close
+            # any job log reachable without new plumbing.
+            try:
+                sys.stdout.flush()
+                sys.stderr.flush()
+            except Exception:  # noqa: BLE001
+                pass
+            for lauf in gestrandet:
+                try:
+                    jl = getattr(lauf, "log", None)
+                    if jl is not None:
+                        jl.schliessen()
+                except Exception:  # noqa: BLE001
+                    pass
             os._exit(1)
 
 

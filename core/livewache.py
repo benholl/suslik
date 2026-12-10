@@ -4260,9 +4260,19 @@ class Engine:
                 with k.lock:
                     if k.auftritt is not None:
                         self._appearance_end(k, k.auftritt, MQTT_END_STOPPED)
+            # Minimal discard (Review 09.12.): statt die ganze Schlange zu
+            # leeren, nur so viele aelteste Eintraege entfernen, bis die Endmarke
+            # passt. Veraltete Statusmeldungen sind am Prozessende wertlos, und
+            # die Endmarke hat Vorrang; das Einsammeln der Erzeuger ist oben
+            # schon durch (threads joined), also kommen keine neuen Eintraege
+            # mehr nach.
             try:
                 while True:
-                    self._mqtt_q.get_nowait()
+                    try:
+                        self._mqtt_q.put_nowait(None)
+                        break
+                    except queue.Full:
+                        self._mqtt_q.get_nowait()   # aeltesten verwerfen, retry
             except queue.Empty:
                 pass
             try:
