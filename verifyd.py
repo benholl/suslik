@@ -12108,6 +12108,10 @@ class Service:
         if not self.cfg.get("selbstwache"):
             self.log.info("self-watch disabled via config")
             return
+        # M17: no live guard enabled -> skip autostart (avoids ~600 threads).
+        if not _live_guards_aktiv(self.cfg):
+            self.log.info("self-watch skipped: no live guard enabled")
+            return
         url = f"http://127.0.0.1:{int(self.cfg['web_port'])}{_reg.LEBENSZEICHEN_WEG}"
         werte = _reg.SELBSTWACHE
         takt_s, frist_s, fehlversuche = werte["takt_s"], werte["frist_s"], werte["fehlversuche"]
@@ -14074,6 +14078,10 @@ class Service:
     def start_live_aufsicht(self):
         """Supervisor-Thread starten (einmalig, im Serve-Pfad von main())."""
         if self._live_aufsicht is not None:
+            return
+        # M17: no live guard enabled -> skip supervisor (avoids ~600 threads).
+        if not _live_guards_aktiv(self.cfg):
+            self.log.info("live supervisor skipped: no live guard enabled")
             return
         from core import liveaufsicht as _la
         from core import livewache as _lw
