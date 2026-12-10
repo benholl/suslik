@@ -210,6 +210,11 @@ STUFEN_DECKEL = {"e": face_audit.DECKEL_KLEINE_NETZE, "t": face_audit.DECKEL_KLE
                  wk.FD: face_audit.DECKEL_KLEINE_NETZE, "p": face_audit.DECKEL_KLEINE_NETZE,
                  "r": None, "det": None, wk.ZB: None}
 
+# M15: ORT intra-op pools compound across sessions (N sessions x M threads). Cap
+# the per-session intra-op thread count to a small fixed value, regardless of
+# host core count; multi-core hosts keep their per-strang division up to this cap.
+INTRA_OP_CAP = 4
+
 
 
 
@@ -247,13 +252,19 @@ def _stufen_deckel(straenge):
     Worker langsamer als im Dienst."""
     kerne, quelle = _kerne()
     vorgabe = quelle.startswith("cpu_threads")
-    budget = kerne if vorgabe else max(1, kerne // max(1, int(straenge)))
+    if vorgabe:
+        budget = kerne
+    else:
+        budget = max(1, kerne // max(1, int(straenge)))
+        # M15: cap intra-op threads (small fixed value) to avoid compounding pools.
+        # Explicit cpu_threads keeps its meaning (user override) and is not capped.
+        budget = max(1, min(budget, INTRA_OP_CAP))
     aus = {}
     for k, deckel in STUFEN_DECKEL.items():
         aus[k] = budget if deckel is None else max(1, min(budget, deckel))
     bericht = {"kerne": kerne, "kerne_quelle": quelle, "straenge": int(straenge),
                "budget_je_strang": budget, "vorgabe_schlaegt_rechnung": vorgabe,
-               "threads_je_stufe": dict(aus)}
+               "threads_je_stufe": dict(aus), "intra_op_cap": INTRA_OP_CAP}
     # DIE UEBERBUCHUNG, die eine ausdrueckliche Vorgabe erzeugen kann — benannt, nicht
     # heimlich korrigiert. `cpu_threads` bedeutet „so viele Threads je Session", und
     # auf schwachen Maschinen setzt der Auto-Default (core/kette.auto_default, #21)
