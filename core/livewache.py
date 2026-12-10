@@ -4261,6 +4261,11 @@ class Engine:
                     if k.auftritt is not None:
                         self._appearance_end(k, k.auftritt, MQTT_END_STOPPED)
             try:
+                while True:
+                    self._mqtt_q.get_nowait()
+            except queue.Empty:
+                pass
+            try:
                 self._mqtt_q.put(None, timeout=5)
             except queue.Full:
                 pass
@@ -5307,7 +5312,8 @@ class Engine:
                 try:
                     self._mqtt_q.put_nowait(e)
                 except queue.Full:
-                    self._mqtt_dropped += 1
+                    with self._melde_lock:
+                        self._mqtt_dropped += 1
             if trigger is not None:
                 a["mqtt_face"] = True         # nur ein uebergebenes face_found bekommt ein Ende (V3)
         return data
@@ -5324,7 +5330,8 @@ class Engine:
                 "duration_s": round(a["letzter_fund_mono"] - a["seit_mono"], 1),
                 "reason": reason, "event": MQTT_APPEARANCE_ENDED}})
         except queue.Full:
-            self._mqtt_dropped += 1
+            with self._melde_lock:
+                self._mqtt_dropped += 1
         a["mqtt_ende"] = True
 
 
@@ -6514,7 +6521,8 @@ class Engine:
                                   "payload": {"ts": round(self.wanduhr(), 1), "kamera": k.name, "stoerung": text,
                                               "state": state, "event": MQTT_DISTURBANCE}})
             except queue.Full:
-                self._mqtt_dropped += 1
+                with self._melde_lock:
+                    self._mqtt_dropped += 1
         self._klog(k, f"STOERUNGS-MELDUNG: {text}")
         if not self.melder:
             return

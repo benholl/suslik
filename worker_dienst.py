@@ -3725,7 +3725,15 @@ class Dienst:
         # zur Zeit (ein Strang), parallel zu den Analyse-Straengen — dieselbe
         # Gleichzeitigkeit, die der Dienst heute ueber getrennte Prozesse und
         # Platz-Klassen herstellt, nur ohne den zweiten GPU-Kontext.
-        (self.schlange if typ == "analyze" else self.bg_schlange).put(lauf, timeout=30)
+        try:
+            (self.schlange if typ == "analyze" else self.bg_schlange).put_nowait(lauf)
+        except queue.Full:
+            self._abmelden(lauf)
+            self.antworten({"id": lauf.id, "ok": False,
+                            "fehler": "worker queue full",
+                            "fremdverschuldet": True,
+                            "rss_mb": rss_mb(), "fussabdruck_mb": fussabdruck_mb()})
+            return
 
     def arbeiter(self, nr):
         """EIN Rechenstrang: Jobs aus der Schlange holen, rechnen, antworten."""
