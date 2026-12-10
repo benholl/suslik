@@ -21,13 +21,13 @@ HEAD `972f2fc`. No upstream PRs; fork-only push policy.
 ## Security (S1–S8)
 
 Fixed in `8c8cc70`, follow-up `f2391c0`, S3 audit `1748041`:
-- S1: optional `web_token` gate before `make_handler` (default open on loopback).
+- S1: optional `web_token` gate before `make_handler` (empty token = no auth, unchanged behaviour; `/health` always exempt).
 - S2/S7: Content-Length clamp (400/411/413, duplicate/negative rejected) in `_body_bytes`.
 - S3: `refquelle.body_image` contained via `realpath` (path traversal closed).
 - S4: `/review`, `/fremde` file paths anchored with `realpath` vs data dir.
 - S5: `/vision/galerie/bild/` uses `realpath` (not `normpath`) for base+target.
 - S6: Dockerfile note — container still runs as root (documented, not changed).
-- S8: resource-limit note for small hosts (`worker: false` default guidance).
+- S8: resource-limit guidance added to docker yamls (comments only; `worker` default stays on — see M1).
 
 ## Memory / lifecycle (M1–M17)
 
@@ -60,7 +60,7 @@ Follow-ups (M10–M17):
 - L5: ONNX sessions released on CLI exit.
 - L6: single-pass `scandir` instead of two `listdir` walks.
 - L7: `bild_metriken` cached by `ref_id`.
-- L8: `QS_LAUF_PATH` unlinked in `finally`.
+- L8: `QS_LAUF_PATH` unlinked in `finally` — later review fix (A1): unlink only on success, error payload survives failures.
 - L9: context managers for `json.load(open(...))`.
 - L10: `with open` + fsync on rename.
 - L11: skipped soll files logged in `abnahme`.
