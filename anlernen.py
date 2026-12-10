@@ -1784,7 +1784,7 @@ def _pool_abzug_intern(mids):
     for mid in weg:
         try:
             os.remove(os.path.join(CROPS, mid + ".jpg"))
-        except OSError:
+        except FileNotFoundError:
             pass
     U = lade_unbekannte()
     # Bauplan analysen/bauplan_aehnlich.md Entscheid 25 (Fassung 8, W7 V6): eine Identitaet, an der noch gebundene Saetze
@@ -2058,6 +2058,12 @@ def _normmass_geteilt():
 _BILD_METRIKEN_CACHE = {}
 
 
+def _cache_cap(cache, cap=500):
+    """In-Process-Cache auf `cap` Eintraege begrenzen (aelteste werfen)."""
+    while len(cache) > cap:
+        del cache[next(iter(cache))]
+
+
 def bild_metriken(emb, img, mit_pose=False, mit_norm=False, mit_guete=False):
     """QS-Metriken eines Einzelbilds (det 320): (embedding|None, gesichts_kante_orig|None,
     sharp[, pose|None][, norm|None][, (fiqa_t|None, empf|None)]). kante = Gesichtsgroesse
@@ -2101,6 +2107,7 @@ def bild_metriken(emb, img, mit_pose=False, mit_norm=False, mit_guete=False):
             leer.append((None, None))
         _res = tuple(leer)
         _BILD_METRIKEN_CACHE[_key] = _res
+        _cache_cap(_BILD_METRIKEN_CACHE)
         return _res
     fc = max(faces, key=lambda x: (x.bbox[2] - x.bbox[0]) * (x.bbox[3] - x.bbox[1]))
     x1, y1, x2, y2 = fc.bbox
@@ -2148,6 +2155,7 @@ def bild_metriken(emb, img, mit_pose=False, mit_norm=False, mit_guete=False):
         aus.append((fiqa_v, empf_v))
     _res = tuple(aus)
     _BILD_METRIKEN_CACHE[_key] = _res
+    _cache_cap(_BILD_METRIKEN_CACHE)
     return _res
 
 
@@ -2609,7 +2617,7 @@ def pruefe_referenzen_lauf(person=None, **kw):
         _schreibe_json_atomar(QS_LAUF_PATH, {"fehler": f"{type(e).__name__}: {e}",
                                              "ts": round(time.time(), 1)})
         raise
-    finally:
+    else:
         try:
             os.unlink(QS_LAUF_PATH)
         except FileNotFoundError:
@@ -3522,20 +3530,27 @@ def _norm_nachmessen(lauf_dir, rel, emb=None):
             _modell = aktuelles_modell()
     except Exception:
         _modell = None
-    key = (lauf_dir, rel, _modell)
+    try:
+        _mtime = os.path.getmtime(os.path.join(lauf_dir, rel))
+    except OSError:
+        _mtime = None
+    key = (lauf_dir, rel, _modell, _mtime)
     if key in _NORM_NACHMESSEN_CACHE:
         return _NORM_NACHMESSEN_CACHE[key]
     try:
         img = cv2.imread(os.path.join(lauf_dir, rel))
         if img is None:
             _NORM_NACHMESSEN_CACHE[key] = None
+            _cache_cap(_NORM_NACHMESSEN_CACHE)
             return None
         e = emb or _embedder_geteilt()
         res = bild_metriken(e, img, mit_norm=True)[3]
         _NORM_NACHMESSEN_CACHE[key] = res
+        _cache_cap(_NORM_NACHMESSEN_CACHE)
         return res
     except Exception:
         _NORM_NACHMESSEN_CACHE[key] = None
+        _cache_cap(_NORM_NACHMESSEN_CACHE)
         return None                       # Zusatz-Auskunft, nie Blocker
 
 
@@ -3735,9 +3750,13 @@ def gruppen_sichtung(satz, lauf_dir, emb=None,
             continue
         # Fallback (Alt-Mitglied ohne Ernte-Embedding): Crop-Nachmessung wie bis .313.
         # L3: Ergebnis pro (lauf, bild) cachen, damit der cv2.imread-Fallback selten laeuft.
-        _fb_key = (lauf_dir, rel)
+        try:
+            _fb_mtime = os.path.getmtime(os.path.join(lauf_dir, rel))
+        except OSError:
+            _fb_mtime = None
+        _fb_key = (lauf_dir, rel, _fb_mtime)
         if _fb_key in _FALLBACK_CACHE:
-            bilder.append(_FALLBACK_CACHE[_fb_key])
+            bilder.append(dict(_FALLBACK_CACHE[_fb_key]))
             continue
         img = cv2.imread(os.path.join(lauf_dir, rel))
         if img is None:
@@ -3745,7 +3764,8 @@ def gruppen_sichtung(satz, lauf_dir, emb=None,
                        "sharp": 0.0, "emb": None,
                        "grund": "crop not readable"}
             _FALLBACK_CACHE[_fb_key] = _fb_res
-            bilder.append(_fb_res)
+            _cache_cap(_FALLBACK_CACHE)
+            bilder.append(dict(_fb_res))
             continue
         emb = emb or _embedder_geteilt()
         v, kante, sh, norm = bild_metriken(emb, img, mit_norm=True)
@@ -3763,7 +3783,8 @@ def gruppen_sichtung(satz, lauf_dir, emb=None,
                                if v is not None else None),
                        "quelle": "crop"}, x)
         _FALLBACK_CACHE[_fb_key] = _fb_res
-        bilder.append(_fb_res)
+        _cache_cap(_FALLBACK_CACHE)
+        bilder.append(dict(_fb_res))
     d = {"modell": modell, "gesamt": len(m), "wahl": SICHTUNG_WAHL,
          "bilder": bilder,
          "ts": round(time.time(), 1)}

@@ -1236,7 +1236,7 @@ def vorpruefer_freigeben():
             for _m in getattr(app, "models", {}).values():
                 _s = getattr(_m, "session", None)
                 if _s is not None:
-                    _closer = getattr(_s, "close", None) or getattr(_s, "end_profiling", None)
+                    _closer = getattr(_s, "close", None)
                     if callable(_closer):
                         try:
                             _closer()
@@ -1252,13 +1252,6 @@ def vorpruefer_freigeben():
         del app
     except Exception:
         pass
-
-
-try:
-    import atexit as _atexit
-    _atexit.register(vorpruefer_freigeben)
-except Exception:
-    pass
 
 
 if __name__ == "__main__":
