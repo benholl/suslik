@@ -1056,6 +1056,8 @@ def quantisiert_fd(stufe, rgb, thetas, zuege, punkte):
 
 
 # ------------------------------------------------------------------ Modelle prozessweit
+# M11: ORT/CUDA sessions held here are process-lifetime owned; geometry
+# eviction does NOT close them.
 class ModellBestand:
     """Die aufloesungsUNABHAENGIGEN Modell-Ketten, EINMAL je Prozess (v5).
 

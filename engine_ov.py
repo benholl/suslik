@@ -637,6 +637,9 @@ def modell_r(core, n, pfad):
 
 
 # ------------------------------------------------------------------ Modelle prozessweit
+# M11: ORT/OpenVINO sessions held here are process-lifetime owned; geometry
+# eviction (worker_dienst) does NOT close them — only geometry graphs/per-thread
+# buffers are released.
 class ModellBestand:
     """Die aufloesungsUNABHAENGIGEN Modell-Kompilate, EINMAL je Prozess (v7).
 
