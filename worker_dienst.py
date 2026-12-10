@@ -2706,8 +2706,8 @@ class Dienst:
             del weg
             gc.collect()
             _log.info(f"geometry {opfer[0]}x{opfer[1]} dropped (least recently "
-                        f"used, held {len(self.graphen)}, cap {deckel}) — its compiled graphs and per-thread "
-                        f"buffers are released")
+                        f"used, held {len(self.graphen)}, cap {deckel}) — compiled graphs dropped; "
+                        f"ORT/OpenVINO sessions stay process-lifetime (not released here)")
 
     def kompilat_pruefen(self, g, satz, lauf):
         """DIE KOMPILAT-PROBE gegen die Eichmarke (E2d).
@@ -3755,6 +3755,13 @@ class Dienst:
                 antwort = {"id": lauf.id, "ok": False,
                            "fehler": f"{type(e).__name__}: {e}"}
             finally:
+                # M16: JobLog und job-lokale Ressourcen vor dem Abmelden
+                # schliessen, auch auf jeder Exception-Pfad.
+                try:
+                    if getattr(lauf, "log", None) is not None:
+                        lauf.log.schliessen()
+                except Exception:                          # noqa: BLE001
+                    pass
                 self._abmelden(lauf)
             t_antwort = time.monotonic()                   # D1, Stempel 6: Rueckgabe an den Dienst
             self.antworten(antwort)
@@ -4940,20 +4947,28 @@ class Dienst:
         ende = time.monotonic() + float(frist_s)
         while self.offen_n() and time.monotonic() < ende:
             time.sleep(0.2)
+        # M10: offene Jobs nach der Frist = haengende (Inferenz blockiert).
+        # Kennungen protokollieren, dann hart beenden statt auf Threads zu warten.
+        gestrandet = self.offene_jobs()
+        if gestrandet:
+            _log.error(f"beenden: deadline exceeded, {len(gestrandet)} job(s) stranded: "
+                       f"{[getattr(l, 'id', '?') for l in gestrandet]}")
         for _ in self._arbeiter:
             try:
-                self.schlange.put(None, timeout=5)
+                self.schlange.put(None, timeout=1)
             except queue.Full:
                 pass
         if self._bg_arbeiter is not None:
             try:
-                self.bg_schlange.put(None, timeout=5)
+                self.bg_schlange.put(None, timeout=1)
             except queue.Full:
                 pass
         for t in self._arbeiter + ([self._bg_arbeiter] if self._bg_arbeiter else []):
-            t.join(timeout=max(1.0, ende - time.monotonic()))
+            t.join(timeout=max(0.1, min(1.0, ende - time.monotonic() + 0.1)))
         self.frist.__exit__()
         self.speicher.__exit__()
+        if gestrandet:
+            os._exit(1)
 
 
 # ----------------------------------------------------------------- Aufruf
